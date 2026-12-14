@@ -1,2 +1,7 @@
 # Google App Engine generated folder
 appengine-generated/
+
+# Local-only files (the game zip is too big for git; it goes on a GitHub Release)
+downloads/
+Website.HTML
+.vscode/
