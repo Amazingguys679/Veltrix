@@ -137,9 +137,13 @@
   }
 
   function openAuth(m = 'signup', opts = {}) {
-    if (!enabled) return;
     if (!modal) buildModal();
     setMode(m, opts.sub);
+    if (!enabled) {
+      const dl = el('a', { className: 'btn btn-primary btn-lg btn-block', href: cfg.downloadUrl, textContent: 'Download Veltrix now' });
+      dl.addEventListener('click', e => { e.preventDefault(); closeAuth(); startDownload(); });
+      showDone('🔒', 'Accounts are coming soon', 'Veltrix accounts are almost ready. Until then you can download the engine without an account.', dl);
+    }
     modal.classList.add('open');
     document.body.style.overflow = 'hidden';
   }
@@ -221,7 +225,6 @@
   function renderNav() {
     const slot = document.getElementById('account-slot');
     if (!slot) return;
-    if (!enabled) { slot.innerHTML = ''; return; }
     if (!user) {
       slot.innerHTML = `<button type="button" class="btn btn-ghost btn-sm" data-auth="login">Log in</button>
                         <button type="button" class="btn btn-ghost btn-sm hide-mobile" data-auth="signup">Sign up</button>`;
