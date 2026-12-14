@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Script Reference — Veltrix Engine</title>
+  <meta name="description" content="C# scripting API reference for Veltrix Engine.">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <meta name="theme-color" content="#07060b">
+  <meta property="og:site_name" content="Veltrix Engine">
+  <meta property="og:title" content="Veltrix Script Reference">
+  <meta property="og:description" content="The C# scripting API for Veltrix Engine.">
+  <meta property="og:image" content="https://www.veltrixengine.xyz/assets/og-image.jpg">
+  <meta property="og:url" content="https://www.veltrixengine.xyz/script-reference.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <style>
+    :root {
+      --ink: #eeecf6; --grey: #a19db6; --line: rgba(255,255,255,.08); --soft: #0c0a14; --white: #07060b;
+      --accent: #a78bfa; --code-bg: #0b0912; --header-h: var(--nav-h);
+    }
+    html { scroll-padding-top: calc(var(--header-h) + 16px); }
+    code, pre { font-family: var(--mono); }
+    .site-nav .container { width: auto; padding: 0 24px; }
+    .side-toggle { display: none; background: none; border: 1px solid var(--border-2); color: var(--text); border-radius: 8px; padding: 7px 12px; cursor: pointer; font-size: .85rem; }
+
+    /* Layout */
+    .layout { display: grid; grid-template-columns: 290px 1fr; }
+    aside {
+      position: sticky; top: var(--header-h); height: calc(100vh - var(--header-h)); overflow-y: auto;
+      border-right: 1px solid var(--line); background: var(--soft); padding: 20px 16px 40px;
+      scrollbar-width: thin; scrollbar-color: #2a2440 transparent;
+    }
+    .search { position: sticky; top: -20px; background: var(--soft); padding: 0 0 14px; margin-top: -4px; z-index: 2; }
+    .search input { width: 100%; padding: 11px 12px 11px 36px; border-radius: 10px; border: 1px solid var(--border-2); font: inherit; font-size: .92rem; color: var(--text); background: rgba(255,255,255,.04) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238f89a8' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l4 4'/%3E%3C/svg%3E") no-repeat 12px center; }
+    .search input::placeholder { color: var(--dim); }
+    .search input:focus { outline: none; border-color: var(--purple); box-shadow: 0 0 0 4px rgba(139,92,246,.18); }
+    .search small { display: block; color: var(--dim); font-size: .78rem; margin-top: 7px; }
+    .search small code { background: rgba(255,255,255,.06); padding: 0 5px; border-radius: 4px; color: var(--lilac); }
+    .nav-top a, .nav-group a { display: block; padding: 5px 10px; border-radius: 7px; font-size: .9rem; color: #c9c5da; transition: background .15s, color .15s; }
+    .nav-top a:hover, .nav-group a:hover { background: rgba(255,255,255,.06); color: #fff; }
+    .nav-group a.current { background: rgba(139,92,246,.22); color: #fff; box-shadow: inset 2px 0 0 var(--purple); }
+    .nav-top { margin-bottom: 14px; }
+    .nav-cat { font-size: .7rem; text-transform: uppercase; letter-spacing: 1.4px; font-weight: 700; color: var(--purple-2); margin: 18px 10px 6px; }
+    .nav-group.hidden, .nav-group a.hidden { display: none; }
+
+    main { padding: 48px clamp(20px, 5vw, 64px) 120px; max-width: 1060px; min-width: 0; }
+
+    /* Intro */
+    .intro { position: relative; }
+    .intro h1 { font-size: clamp(2.2rem, 4.5vw, 3.2rem); margin-bottom: 12px; }
+    .intro h1 span { background: linear-gradient(120deg, #fff 10%, var(--lilac) 50%, var(--purple) 90%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .intro .lead { color: var(--grey); font-size: 1.1rem; margin-bottom: 26px; max-width: 720px; }
+    .facts { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 36px; }
+    .facts span { background: rgba(139,92,246,.08); border: 1px solid rgba(139,92,246,.25); color: #d9d2f5; border-radius: 999px; padding: 5px 13px; font-size: .85rem; }
+    .guide h2 { font-size: 1.55rem; margin: 46px 0 12px; }
+    .guide p, .guide li { color: #d6d2e6; }
+    .guide a { color: var(--lilac); }
+    .guide ol, .guide ul { padding-left: 22px; display: grid; gap: 6px; margin-bottom: 14px; }
+    .guide p { margin-bottom: 12px; }
+    pre { background: var(--code-bg); color: #d8d4e8; border: 1px solid var(--border-2); border-radius: 12px; padding: 18px 20px; overflow-x: auto; font-size: .87rem; line-height: 1.7; margin: 14px 0 20px; }
+    pre .k { color: #c792ea; } pre .t { color: #7fdbca; } pre .f { color: #82aaff; } pre .s { color: #ecc48d; } pre .c { color: #6b7d8f; font-style: italic; } pre .n { color: #f78c6c; }
+    :not(pre) > code { background: rgba(255,255,255,.07); color: #e3dcff; padding: 1px 6px; border-radius: 5px; font-size: .86em; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 12px 0 22px; font-size: .93rem; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    tr:last-child td { border-bottom: 0; }
+    th { background: rgba(255,255,255,.03); font-weight: 600; color: var(--text); }
+    td { color: #d6d2e6; }
+    td code { white-space: nowrap; }
+    .note { border-left: 3px solid var(--purple); background: rgba(139,92,246,.1); padding: 13px 16px; border-radius: 0 10px 10px 0; margin: 14px 0 20px; color: #e3dcff; }
+
+    /* API */
+    .cat-title { font: 700 .78rem var(--font); text-transform: uppercase; letter-spacing: 1.8px; color: var(--purple-2); margin: 80px 0 -10px; padding-top: 14px; border-top: 1px solid rgba(139,92,246,.45); }
+    .type { padding: 38px 0 10px; border-bottom: 1px solid var(--line); }
+    .type.hidden, .member.hidden, .cat-title.hidden { display: none; }
+    .type-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .type-head h2 { font-size: 1.6rem; letter-spacing: -.3px; font-family: var(--mono); font-weight: 600; }
+    .kind { font: 700 .7rem var(--font); text-transform: uppercase; letter-spacing: 1px; padding: 3px 10px; border-radius: 999px; border: 1px solid; }
+    .kind-class { background: rgba(130,170,255,.1); color: #9fbcff; border-color: rgba(130,170,255,.3); }
+    .kind-struct { background: rgba(127,219,202,.1); color: #7fdbca; border-color: rgba(127,219,202,.3); }
+    .kind-enum { background: rgba(236,196,141,.1); color: #ecc48d; border-color: rgba(236,196,141,.3); }
+    .kind-attribute { background: rgba(199,146,234,.12); color: #d6aef5; border-color: rgba(199,146,234,.3); }
+    .kind-interface { background: rgba(255,255,255,.06); color: #ccc; border-color: var(--line); }
+    .inherits { color: var(--grey); font-size: .9rem; } .inherits a { color: var(--lilac); font-weight: 600; }
+    .inherits a:hover { text-decoration: underline; }
+    .ns { color: var(--dim); font-size: .82rem; font-family: var(--mono); margin-top: 5px; }
+    .type-doc { margin: 14px 0 4px; font-size: 1.02rem; max-width: 760px; color: #dcd8ea; }
+    .type h3 { font: 600 .76rem var(--font); text-transform: uppercase; letter-spacing: 1.3px; color: var(--dim); margin: 24px 0 9px; }
+    .members { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: rgba(255,255,255,.015); }
+    .member { padding: 11px 15px; border-bottom: 1px solid var(--line); }
+    .member:last-child { border-bottom: 0; }
+    .member:nth-child(even) { background: rgba(255,255,255,.02); }
+    .member:hover { background: rgba(139,92,246,.06); }
+    .member.flash { animation: flash 1.6s; }
+    @keyframes flash { 0%, 40% { background: rgba(139,92,246,.3); } 100% { background: transparent; } }
+    .sig { font-size: .86rem; word-break: break-word; color: #d8d4e8; }
+    .sig .kw { color: #c792ea; } .sig .ty { color: #7fdbca; } .sig .st { color: #ecc48d; }
+    .static { display: inline-block; margin-left: 8px; font-size: .66rem; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: var(--lilac); border: 1px solid rgba(139,92,246,.35); border-radius: 5px; padding: 0 6px; vertical-align: 2px; }
+    .mdoc { color: var(--grey); font-size: .9rem; margin-top: 4px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { background: rgba(255,255,255,.05); border: 1px solid var(--line); border-radius: 6px; padding: 2px 9px; font-size: .82rem; color: #ecc48d; }
+    .empty { color: var(--grey); font-style: italic; margin-top: 10px; }
+    .no-results { display: none; padding: 40px 0; color: var(--grey); font-size: 1.05rem; }
+
+    .ref-footer { border-top: 1px solid var(--line); padding: 26px clamp(20px, 5vw, 64px); color: var(--dim); font-size: .88rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; background: var(--bg-2); }
+    .ref-footer a:hover { color: var(--text); }
+
+    .to-top { position: fixed; right: 22px; bottom: 22px; width: 44px; height: 44px; border-radius: 50%; background: var(--purple); color: #fff; display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity .2s; font-size: 1.1rem; box-shadow: 0 10px 30px -8px rgba(139,92,246,.9); z-index: 60; }
+    .to-top.show { opacity: 1; pointer-events: auto; }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { display: none; position: fixed; inset: var(--header-h) 0 0 0; height: auto; z-index: 40; }
+      body.side-open aside { display: block; }
+      .side-toggle { display: inline-block; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-nav" id="nav">
+    <div class="container">
+      <a href="index.html" class="brand" aria-label="Veltrix home">
+        <img src="assets/emblem.png" class="logo-emblem" alt="" width="46" height="46">
+        <img src="assets/wordmark.png" class="logo-word" alt="Veltrix" height="17">
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="index.html#features">Features</a>
+        <a href="index.html#start">Get started</a>
+        <a href="script-reference.html" class="active">Script Reference</a>
+      </nav>
+      <div class="nav-right">
+        <button class="side-toggle" onclick="document.body.classList.toggle('side-open')">☰ Contents</button>
+        <div id="account-slot" style="display:flex;gap:8px;align-items:center"></div>
+        <a class="btn btn-primary btn-sm" href="https://github.com/Amazingguys679/Veltrix/releases/latest/download/Veltrix_Engine_Realese.zip" data-download>Download</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <div class="search">
+        <input id="q" type="search" placeholder="Search classes &amp; members…" autocomplete="off" aria-label="Search the API">
+        <small>Try <code>Raycast</code>, <code>Transform.Rotate</code> or <code>Network</code> · press <code>/</code></small>
+      </div>
+      <div class="nav-top">
+        <a href="#getting-started">Getting started</a>
+        <a href="#lifecycle">Script lifecycle</a>
+        <a href="#messages">Physics messages</a>
+        <a href="#inspector">Inspector fields</a>
+        <a href="#coroutines">Coroutines</a>
+        <a href="#multiplayer">Multiplayer quick start</a>
+      </div>
+      {{NAV}}
+    </aside>
+
+    <main>
+      <div class="intro">
+        <h1><span>Script Reference</span></h1>
+        <p class="lead">Everything you can call from C# in Veltrix Engine. Write gameplay scripts by inheriting from <code>EngineBehaviour</code> and attaching them to objects in the editor.</p>
+        <div class="facts">
+          <span>C# · .NET 8</span><span>namespace <code>Veltrix</code></span><span>{{TYPE_COUNT}} types</span><span>{{MEMBER_COUNT}} members</span>
+        </div>
+      </div>
+
+      <div class="guide">
+        <h2 id="getting-started">Getting started</h2>
+        <ol>
+          <li>In the editor's <strong>Project</strong> tab click <strong>+ C# Script</strong> (or <em>Inspector › Add Component › New Script…</em>) and give it a name, e.g. <code>PlayerController</code>.</li>
+          <li>Double-click the script to open it in your code editor, write your code and save. The editor recompiles automatically — errors show in the <strong>Console</strong>.</li>
+          <li>Drag the script onto an object in the Hierarchy, then press <strong>Play</strong> (<code>Ctrl+P</code>).</li>
+        </ol>
+<pre><span class="k">using</span> Veltrix;
+
+<span class="k">public class</span> <span class="t">PlayerController</span> : <span class="t">EngineBehaviour</span>
+{
+    <span class="k">public float</span> Speed = <span class="n">5f</span>;          <span class="c">// shows up in the Inspector</span>
+
+    <span class="k">void</span> <span class="f">Update</span>()
+    {
+        <span class="t">Vector3</span> move = <span class="k">new</span> <span class="t">Vector3</span>(<span class="t">Input</span>.<span class="f">GetAxis</span>(<span class="s">"Horizontal"</span>), <span class="n">0</span>, -<span class="t">Input</span>.<span class="f">GetAxis</span>(<span class="s">"Vertical"</span>));
+        transform.<span class="f">Translate</span>(move * Speed * <span class="t">Time</span>.deltaTime, <span class="t">Space</span>.World);
+    }
+}</pre>
+        <div class="note"><strong>Coordinate system:</strong> Veltrix is right-handed like OpenGL, so <code>Vector3.forward</code> and <code>transform.forward</code> point along <strong>−Z</strong>.</div>
+
+        <h2 id="lifecycle">Script lifecycle</h2>
+        <p>Define any of these methods on an <a href="#enginebehaviour"><code>EngineBehaviour</code></a> and the engine calls them for you. They can have any access level.</p>
+        <table>
+          <tr><th>Method</th><th>When it runs</th></tr>
+          <tr><td><code>Awake()</code></td><td>Once, as soon as the script is created — before any <code>Start</code>.</td></tr>
+          <tr><td><code>Start()</code></td><td>Once, before the script's first <code>Update</code>.</td></tr>
+          <tr><td><code>Update()</code></td><td>Every frame. Use <code>Time.deltaTime</code> for frame-rate independent movement.</td></tr>
+          <tr><td><code>FixedUpdate()</code></td><td>Every physics step (<code>Time.fixedDeltaTime</code>). Put Rigidbody forces here.</td></tr>
+          <tr><td><code>LateUpdate()</code></td><td>Every frame, after all <code>Update</code> calls — good for cameras that follow things.</td></tr>
+          <tr><td><code>OnDestroy()</code></td><td>When the object or script is destroyed.</td></tr>
+        </table>
+        <p>Disabled scripts (<code>enabled = false</code>) don't receive <code>Update</code> or <code>LateUpdate</code>.</p>
+
+        <h2 id="messages">Physics messages</h2>
+        <p>Add these to a script on an object with a <a href="#collider">Collider</a> to react to contacts.</p>
+        <table>
+          <tr><th>Method</th><th>Called when</th></tr>
+          <tr><td><code>OnCollisionEnter(Collision c)</code></td><td>This object starts touching another collider.</td></tr>
+          <tr><td><code>OnCollisionStay(Collision c)</code></td><td>Every physics step while they keep touching.</td></tr>
+          <tr><td><code>OnCollisionExit(Collision c)</code></td><td>They stop touching.</td></tr>
+          <tr><td><code>OnTriggerEnter(Collider other)</code></td><td>Another collider enters a trigger.</td></tr>
+          <tr><td><code>OnTriggerStay(Collider other)</code></td><td>Every physics step while it stays inside.</td></tr>
+          <tr><td><code>OnTriggerExit(Collider other)</code></td><td>It leaves the trigger.</td></tr>
+        </table>
+<pre><span class="k">public class</span> <span class="t">Coin</span> : <span class="t">EngineBehaviour</span>
+{
+    <span class="k">void</span> <span class="f">OnTriggerEnter</span>(<span class="t">Collider</span> other)
+    {
+        <span class="k">if</span> (other.<span class="f">CompareTag</span>(<span class="s">"Player"</span>))
+        {
+            <span class="t">Debug</span>.<span class="f">Log</span>(<span class="s">"Coin collected!"</span>);
+            <span class="f">Destroy</span>(gameObject);
+        }
+    }
+}</pre>
+
+        <h2 id="inspector">Inspector fields</h2>
+        <p>Public fields of type <code>float</code>, <code>int</code>, <code>bool</code>, <code>string</code>, <code>Vector3</code>, <code>Color</code> and <code>GameObject</code> appear in the Inspector, where you can change them without touching code. Use <a href="#serializefield"><code>[SerializeField]</code></a> to show a private field, and <a href="#hideininspector"><code>[HideInInspector]</code></a> to hide a public one.</p>
+<pre><span class="k">public class</span> <span class="t">DoorSwitch</span> : <span class="t">EngineBehaviour</span>
+{
+    <span class="k">public</span> <span class="t">GameObject</span> Door;               <span class="c">// drag a scene object here in the Inspector</span>
+    [<span class="t">SerializeField</span>] <span class="k">private float</span> delay = <span class="n">0.5f</span>;
+
+    <span class="k">public void</span> <span class="f">Open</span>() { <span class="k">if</span> (Door) Door.<span class="f">SetActive</span>(<span class="k">false</span>); }
+}</pre>
+
+        <h2 id="coroutines">Coroutines</h2>
+        <p>Use <a href="#enginebehaviour"><code>StartCoroutine</code></a> to run code over several frames. Supports <code>yield return null</code>, <a href="#waitforseconds"><code>WaitForSeconds</code></a>, <a href="#waituntil"><code>WaitUntil</code></a> and nested coroutines.</p>
+<pre><span class="k">using</span> System.Collections;
+<span class="k">using</span> Veltrix;
+
+<span class="k">public class</span> <span class="t">Blinker</span> : <span class="t">EngineBehaviour</span>
+{
+    <span class="k">void</span> <span class="f">Start</span>() =&gt; <span class="f">StartCoroutine</span>(<span class="f">Blink</span>());
+
+    <span class="t">IEnumerator</span> <span class="f">Blink</span>()
+    {
+        <span class="k">var</span> r = <span class="f">GetComponent</span>&lt;<span class="t">MeshRenderer</span>&gt;();
+        <span class="k">while</span> (<span class="k">true</span>)
+        {
+            r.emissionIntensity = r.emissionIntensity &gt; <span class="n">0f</span> ? <span class="n">0f</span> : <span class="n">3f</span>;   <span class="c">// glow on / off</span>
+            <span class="k">yield return new</span> <span class="t">WaitForSeconds</span>(<span class="n">0.5f</span>);
+        }
+    }
+}</pre>
+
+        <h2 id="multiplayer">Multiplayer quick start</h2>
+        <p><a href="#network"><code>Network</code></a> finds a Veltrix Server on your local network automatically, or hosts one itself. Set <code>Network.photonAppId</code> to play over the internet through Photon Cloud.</p>
+<pre><span class="k">public class</span> <span class="t">Lobby</span> : <span class="t">EngineBehaviour</span>
+{
+    <span class="k">void</span> <span class="f">Start</span>()
+    {
+        <span class="t">Network</span>.gameId = <span class="s">"my-cool-game"</span>;
+        <span class="t">Network</span>.OnConnected += () =&gt; <span class="t">Network</span>.<span class="f">JoinRandomRoom</span>();
+        <span class="t">Network</span>.OnJoinedRoom += () =&gt;
+            <span class="t">Network</span>.<span class="f">Instantiate</span>(<span class="s">"Assets/Prefabs/Player.vxprefab"</span>, <span class="t">Vector3</span>.zero, <span class="t">Quaternion</span>.identity);
+        <span class="t">Network</span>.<span class="f">Connect</span>();   <span class="c">// "auto": finds or hosts a server on your LAN</span>
+    }
+}</pre>
+      </div>
+
+      <div id="api">
+        {{BODY}}
+      </div>
+      <p class="no-results" id="no-results">No classes or members match your search.</p>
+    </main>
+  </div>
+
+  <footer class="ref-footer">
+    <span>© <span id="year"></span> Veltrix Engine · www.veltrixengine.xyz</span>
+    <span><a href="index.html">Home</a> · <a href="script-reference.html">Script Reference</a> · <a href="account.html">My account</a></span>
+  </footer>
+  <a href="#" class="to-top" id="to-top" aria-label="Back to top">↑</a>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const q = document.getElementById('q');
+    const types = [...document.querySelectorAll('.type')];
+    const navLinks = [...document.querySelectorAll('.nav-group a')];
+    const cats = [...document.querySelectorAll('.cat-title')];
+    const guide = document.querySelector('.guide');
+
+    function filter() {
+      const term = q.value.trim().toLowerCase();
+      let any = false;
+      types.forEach(t => {
+        const typeHit = !term || t.dataset.name.includes(term);
+        let memberHit = false;
+        t.querySelectorAll('.member').forEach(m => {
+          const hit = !term || typeHit || m.dataset.name.includes(term) || m.textContent.toLowerCase().includes(term);
+          m.classList.toggle('hidden', !hit);
+          if (hit && term) memberHit = true;
+        });
+        const show = typeHit || memberHit;
+        t.classList.toggle('hidden', !show);
+        if (show) any = true;
+        const link = navLinks.find(a => a.getAttribute('href') === '#' + t.id);
+        if (link) link.classList.toggle('hidden', !show);
+      });
+      document.querySelectorAll('.nav-group').forEach(g =>
+        g.classList.toggle('hidden', !g.querySelector('a:not(.hidden)')));
+      // hide category titles with no visible types after them
+      cats.forEach(c => {
+        let el = c.nextElementSibling, vis = false;
+        while (el && !el.classList.contains('cat-title')) { if (!el.classList.contains('hidden')) vis = true; el = el.nextElementSibling; }
+        c.classList.toggle('hidden', !vis);
+      });
+      guide.style.display = term ? 'none' : '';
+      document.getElementById('no-results').style.display = any ? 'none' : 'block';
+    }
+    q.addEventListener('input', filter);
+    q.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        const first = types.find(t => !t.classList.contains('hidden'));
+        if (first) {
+          const m = first.querySelector('.member:not(.hidden)');
+          const target = (q.value.includes('.') && m) ? m : first;
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (target.classList.contains('member')) { target.classList.remove('flash'); void target.offsetWidth; target.classList.add('flash'); }
+        }
+      }
+      if (e.key === 'Escape') { q.value = ''; filter(); }
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); }
+    });
+
+    // Close mobile contents after picking a link
+    document.querySelectorAll('aside a').forEach(a => a.addEventListener('click', () => document.body.classList.remove('side-open')));
+
+    // Highlight the class currently on screen in the sidebar
+    const spy = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (!en.isIntersecting) return;
+        navLinks.forEach(a => a.classList.toggle('current', a.getAttribute('href') === '#' + en.target.id));
+        const cur = navLinks.find(a => a.classList.contains('current'));
+        if (cur) cur.scrollIntoView({ block: 'nearest' });
+      });
+    }, { rootMargin: '-80px 0px -70% 0px' });
+    types.forEach(t => spy.observe(t));
+
+    const toTop = document.getElementById('to-top');
+    addEventListener('scroll', () => toTop.classList.toggle('show', scrollY > 800), { passive: true });
+  </script>
+</body>
+</html>

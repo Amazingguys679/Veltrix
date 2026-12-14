@@ -4,591 +4,690 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Veltrix Engine — Real-time 3D Development Platform</title>
-  <meta name="description" content="Veltrix Engine is a real-time development platform for building 3D and XR games and experiences.">
+  <meta name="description" content="Veltrix Engine is a real-time 3D and VR game engine with a PBR renderer, C# scripting and built-in multiplayer. Free to download.">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#07060b">
   <meta property="og:site_name" content="Veltrix Engine">
   <meta property="og:title" content="Veltrix Engine">
-  <meta property="og:description" content="A real-time 3D engine for building games and interactive worlds.">
-  <meta property="og:image" content="https://veltrixengine.xyz/assets/og-image.jpg">
-  <meta property="og:url" content="https://veltrixengine.xyz/">
+  <meta property="og:description" content="A real-time 3D & VR game engine with C# scripting and built-in multiplayer.">
+  <meta property="og:image" content="https://www.veltrixengine.xyz/assets/og-image.jpg">
+  <meta property="og:url" content="https://www.veltrixengine.xyz/">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
   <style>
-    :root {
-      --black: #000;
-      --ink: #141414;
-      --ink-2: #222;
-      --grey: #6b6b6b;
-      --line: #e4e4e4;
-      --soft: #f5f5f5;
-      --white: #fff;
-      --accent: #8b5cf6;
-      --accent-2: #c084fc;
-      --radius: 6px;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      color: var(--ink); background: var(--white); line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
-    }
-    a { color: inherit; text-decoration: none; }
-    img, svg, canvas { display: block; }
-    .wrap { width: min(1280px, 92%); margin: 0 auto; }
-
-    /* ---------- Buttons ---------- */
-    .btn {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 12px 22px; border-radius: var(--radius);
-      font-weight: 600; font-size: .95rem; cursor: pointer; border: 1px solid transparent;
-      transition: background .2s, color .2s, border-color .2s, transform .15s;
-    }
-    .btn:hover { transform: translateY(-1px); }
-    .btn-white { background: var(--white); color: var(--black); }
-    .btn-white:hover { background: #e9e9e9; }
-    .btn-outline-light { border-color: rgba(255,255,255,.5); color: var(--white); }
-    .btn-outline-light:hover { background: rgba(255,255,255,.1); }
-    .btn-black { background: var(--black); color: var(--white); }
-    .btn-black:hover { background: #333; }
-    .btn-outline { border-color: var(--ink); color: var(--ink); }
-    .btn-outline:hover { background: var(--ink); color: var(--white); }
-    .link-arrow { font-weight: 600; display: inline-flex; gap: 6px; align-items: center; }
-    .link-arrow::after { content: "→"; transition: transform .2s; }
-    .link-arrow:hover::after { transform: translateX(4px); }
-
-    /* ---------- Announcement bar ---------- */
-    .announce {
-      background: linear-gradient(90deg, #3b0f8c, #7c3aed 50%, #a855f7);
-      color: var(--white); text-align: center; font-size: .88rem; padding: 9px 16px;
-    }
-    .announce a { text-decoration: underline; font-weight: 600; margin-left: 6px; }
-
-    /* ---------- Header / Nav ---------- */
-    header {
-      position: sticky; top: 0; z-index: 50; background: var(--black); color: var(--white);
-      border-bottom: 1px solid #1f1f1f;
-    }
-    .nav { display: flex; align-items: center; height: 64px; gap: 36px; }
-    .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; letter-spacing: .3px; }
-    .logo-emblem { height: 44px; width: 44px; mix-blend-mode: screen; margin: 0 -4px 0 -8px; }
-    .logo-word { height: 17px; width: auto; mix-blend-mode: screen; }
-    .menu { display: flex; gap: 4px; list-style: none; height: 100%; }
-    .menu > li { position: relative; display: flex; align-items: center; }
-    .menu > li > a {
-      padding: 8px 14px; border-radius: var(--radius); font-size: .93rem; color: #d6d6d6;
-      display: flex; align-items: center; gap: 6px;
-    }
-    .menu > li > a.current, .menu > li > a:hover, .menu > li:hover > a { color: var(--white); background: #1a1a1a; }
-    .has-drop > a::after { content: "▾"; font-size: .7rem; opacity: .7; }
-    .dropdown {
-      position: absolute; top: 100%; left: 0; min-width: 520px;
-      background: var(--white); color: var(--ink); border-radius: 10px;
-      box-shadow: 0 20px 50px rgba(0,0,0,.25); padding: 22px;
-      display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px;
-      opacity: 0; visibility: hidden; transform: translateY(8px); transition: .2s;
-    }
-    .menu > li:hover .dropdown { opacity: 1; visibility: visible; transform: none; }
-    .dropdown a { padding: 10px 12px; border-radius: var(--radius); display: block; }
-    .dropdown a:hover { background: var(--soft); }
-    .dropdown strong { display: block; font-size: .93rem; }
-    .dropdown span { font-size: .82rem; color: var(--grey); }
-    .nav-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
-    .nav-right .signin { font-size: .93rem; color: #d6d6d6; }
-    .nav-right .signin:hover { color: var(--white); }
-    .nav-right .btn { padding: 9px 18px; }
-    .burger { display: none; margin-left: auto; background: none; border: 0; color: var(--white); font-size: 1.6rem; cursor: pointer; }
-
     /* ---------- Hero ---------- */
-    .hero {
-      position: relative; background: var(--black); color: var(--white);
-      min-height: 640px; display: flex; align-items: center; overflow: hidden;
-    }
-    #scene { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .75; }
-    .hero::after {
-      content: ""; position: absolute; inset: 0;
-      background: linear-gradient(90deg, rgba(0,0,0,.92) 0%, rgba(0,0,0,.6) 45%, rgba(0,0,0,0) 75%);
-      pointer-events: none;
+    .hero { position: relative; padding: 70px 0 40px; text-align: center; overflow: hidden; isolation: isolate; }
+    .aurora { position: absolute; inset: -20% -10% auto; height: 1100px; z-index: -2; pointer-events: none; }
+    .aurora span { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .55; animation: drift 18s ease-in-out infinite alternate; }
+    .aurora span:nth-child(1) { width: 620px; height: 620px; left: 8%; top: 4%; background: #6d28d9; }
+    .aurora span:nth-child(2) { width: 520px; height: 520px; right: 6%; top: 10%; background: #a21caf; opacity: .32; animation-duration: 22s; }
+    .aurora span:nth-child(3) { width: 700px; height: 420px; left: 30%; top: 38%; background: #4c1d95; opacity: .45; animation-duration: 26s; }
+    @keyframes drift { to { transform: translate(60px, 40px) scale(1.12); } }
+    .grid-bg {
+      position: absolute; inset: 0; z-index: -1; pointer-events: none;
+      background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+      background-size: 64px 64px;
+      -webkit-mask-image: radial-gradient(ellipse 70% 55% at 50% 30%, #000 20%, transparent 75%);
+      mask-image: radial-gradient(ellipse 70% 55% at 50% 30%, #000 20%, transparent 75%);
     }
     .hero-logo {
-      position: absolute; z-index: 1; right: 3%; top: 50%; transform: translateY(-50%);
-      width: min(48vw, 680px); height: auto; mix-blend-mode: screen; pointer-events: none;
-      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 4%, #000 96%, transparent 100%), linear-gradient(180deg, transparent 0, #000 12%, #000 88%, transparent 100%);
+      width: min(600px, 92%); margin: 26px auto 6px; mix-blend-mode: screen;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 10%, #000 90%, transparent);
       -webkit-mask-composite: source-in;
-      mask-image: linear-gradient(90deg, transparent 0, #000 4%, #000 96%, transparent 100%), linear-gradient(180deg, transparent 0, #000 12%, #000 88%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 10%, #000 90%, transparent);
       mask-composite: intersect;
-      animation: logo-float 6s ease-in-out infinite;
+      animation: float 7s ease-in-out infinite; filter: drop-shadow(0 0 40px rgba(139,92,246,.35));
     }
-    @keyframes logo-float { 0%, 100% { transform: translateY(-50%); } 50% { transform: translateY(calc(-50% - 10px)); } }
-    .hero-content { position: relative; z-index: 2; max-width: 620px; padding: 100px 0; }
-    .eyebrow {
-      text-transform: uppercase; letter-spacing: 2px; font-size: .78rem; font-weight: 700;
-      color: var(--accent-2); margin-bottom: 18px;
+    @keyframes float { 50% { transform: translateY(-10px); } }
+    .hero h1 { font-size: clamp(2.3rem, 5.6vw, 4.4rem); max-width: 900px; margin: 0 auto 20px; }
+    .hero .lead { color: var(--muted); font-size: clamp(1.05rem, 1.6vw, 1.22rem); max-width: 640px; margin: 0 auto 34px; }
+    .hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .hero-meta { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; margin-top: 22px; color: var(--dim); font-size: .86rem; }
+    .hero-meta > span { display: inline-flex; align-items: center; gap: 6px; }
+    .hero-meta svg { width: 15px; height: 15px; color: var(--purple-2); }
+
+    /* ---------- Editor preview ---------- */
+    .preview-wrap { perspective: 1800px; margin-top: 70px; }
+    .preview {
+      position: relative; border-radius: 16px; overflow: hidden; text-align: left;
+      border: 1px solid var(--border-2); background: #0d0b15;
+      box-shadow: 0 0 0 1px rgba(139,92,246,.18), 0 40px 120px -20px rgba(124,58,237,.55), 0 30px 60px rgba(0,0,0,.6);
+      transform: rotateX(14deg) scale(.96); transform-origin: 50% 0; transition: transform .2s linear;
+      will-change: transform;
     }
-    .hero h1 { font-size: clamp(2.6rem, 6vw, 4.6rem); line-height: 1.04; font-weight: 800; letter-spacing: -1.5px; margin-bottom: 22px; }
-    .hero p { font-size: 1.2rem; color: #c9c9c9; margin-bottom: 34px; }
-    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
-
-    /* ---------- Logo strip ---------- */
-    .trust { border-bottom: 1px solid var(--line); padding: 34px 0; }
-    .trust p { text-align: center; color: var(--grey); font-size: .85rem; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 20px; }
-    .trust-row { display: flex; justify-content: space-around; flex-wrap: wrap; gap: 24px; opacity: .55; }
-    .trust-row span { font-weight: 800; font-size: 1.3rem; letter-spacing: 1px; color: var(--ink); }
-
-    /* ---------- Generic section ---------- */
-    section { padding: 100px 0; }
-    .sec-head { max-width: 760px; margin-bottom: 54px; }
-    .sec-head.center { margin-left: auto; margin-right: auto; text-align: center; }
-    .sec-head h2 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; letter-spacing: -1px; margin-bottom: 16px; }
-    .sec-head p { color: var(--grey); font-size: 1.1rem; }
-    .dark { background: var(--black); color: var(--white); }
-    .dark .sec-head p { color: #a9a9a9; }
-    .soft { background: var(--soft); }
-
-    /* ---------- Product cards ---------- */
-    .products { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-    .product {
-      border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--white);
-      display: flex; flex-direction: column; transition: box-shadow .25s, transform .25s;
-    }
-    .product:hover { box-shadow: 0 18px 40px rgba(0,0,0,.1); transform: translateY(-4px); }
-    .product .art { height: 190px; position: relative; overflow: hidden; }
-    .product .body { padding: 26px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
-    .product h3 { font-size: 1.3rem; }
-    .product p { color: var(--grey); flex: 1; }
-    .art-1 { background: radial-gradient(circle at 30% 70%, #4c7dff, transparent 60%), radial-gradient(circle at 80% 20%, #00e0c6, transparent 55%), #0b0f2b; }
-    .art-2 { background: radial-gradient(circle at 70% 70%, #ff4d8d, transparent 55%), radial-gradient(circle at 20% 20%, #ffb84d, transparent 55%), #2b0b1f; }
-    .art-3 { background: radial-gradient(circle at 50% 100%, #7c4dff, transparent 60%), radial-gradient(circle at 90% 10%, #4dd2ff, transparent 50%), #120b2b; }
-    .art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-
-    /* ---------- Feature split ---------- */
-    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: center; }
-    .split + .split { margin-top: 110px; }
-    .split.reverse .split-media { order: 2; }
-    .split-media {
-      aspect-ratio: 16/10; border-radius: 14px; overflow: hidden; position: relative;
-      background: #0d0d0d; border: 1px solid #222;
-    }
-    .split h3 { font-size: clamp(1.7rem, 3vw, 2.4rem); line-height: 1.15; letter-spacing: -.5px; margin-bottom: 16px; }
-    .split p { color: #a9a9a9; margin-bottom: 20px; font-size: 1.05rem; }
-    .checks { list-style: none; margin-bottom: 26px; display: grid; gap: 10px; }
-    .checks li { padding-left: 28px; position: relative; color: #ddd; }
-    .checks li::before { content: "✓"; position: absolute; left: 0; color: var(--accent-2); font-weight: 800; }
-
-    /* Fake editor UI */
-    .editor { position: absolute; inset: 0; display: grid; grid-template-rows: 28px 1fr; font-size: 11px; color: #9a9a9a; }
-    .editor-bar { background: #1c1c1c; display: flex; align-items: center; gap: 6px; padding: 0 10px; border-bottom: 1px solid #2a2a2a; }
-    .editor-bar i { width: 9px; height: 9px; border-radius: 50%; background: #444; display: inline-block; }
-    .editor-bar b { margin-left: 10px; font-weight: 500; color: #bbb; }
-    .editor-main { display: grid; grid-template-columns: 22% 1fr 24%; }
-    .panel { background: #181818; border-right: 1px solid #2a2a2a; padding: 10px; }
-    .panel:last-child { border-right: 0; border-left: 1px solid #2a2a2a; }
-    .panel div { padding: 4px 6px; border-radius: 3px; white-space: nowrap; overflow: hidden; }
-    .panel .sel { background: #2b4a8f; color: #fff; }
-    .viewport { position: relative; background: linear-gradient(#26324d, #0f1422); overflow: hidden; }
+    .preview::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+    .ed-bar { height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 14px; background: #120f1c; border-bottom: 1px solid var(--border); font-size: 12.5px; color: var(--muted); }
+    .ed-dots { display: flex; gap: 7px; margin-right: 8px; }
+    .ed-dots i { width: 11px; height: 11px; border-radius: 50%; display: block; background: #2a2538; }
+    .ed-menu { display: flex; gap: 16px; }
+    .ed-play { margin: 0 auto; display: flex; gap: 4px; }
+    .ed-play b { width: 30px; height: 24px; border-radius: 6px; display: grid; place-items: center; background: rgba(255,255,255,.05); font-size: 10px; color: var(--text); }
+    .ed-play b.on { background: var(--purple); color: #fff; }
+    .ed-title { color: var(--dim); }
+    .ed-body { display: grid; grid-template-columns: 210px 1fr 250px; height: min(56vw, 560px); min-height: 340px; }
+    .ed-panel { background: #110e1a; padding: 12px; font-size: 12.5px; color: #b9b5cc; overflow: hidden; }
+    .ed-panel h6 { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--dim); margin-bottom: 10px; font-weight: 600; }
+    .ed-left { border-right: 1px solid var(--border); }
+    .ed-right { border-left: 1px solid var(--border); }
+    .tree div { padding: 5px 8px; border-radius: 6px; display: flex; gap: 8px; align-items: center; white-space: nowrap; }
+    .tree div::before { content: ""; width: 10px; height: 10px; border-radius: 3px; border: 1.5px solid #6f6a86; flex: none; }
+    .tree .in { padding-left: 24px; }
+    .tree .sel { background: rgba(139,92,246,.25); color: #fff; }
+    .tree .sel::before { border-color: var(--lilac); }
+    .viewport { position: relative; background: radial-gradient(ellipse at 50% 20%, #241d3d, #0c0a14 75%); }
     .viewport canvas { width: 100%; height: 100%; }
-    .prop { display: flex; justify-content: space-between; }
-    .prop em { font-style: normal; color: #ddd; }
-
-    /* Code block */
-    .code {
-      position: absolute; inset: 0; padding: 26px; font-family: "Cascadia Code", Consolas, monospace;
-      font-size: 13.5px; line-height: 1.7; color: #d4d4d4; background: #111; overflow: hidden;
-    }
-    .code .k { color: #c586c0; } .code .t { color: #4ec9b0; } .code .f { color: #dcdcaa; }
-    .code .s { color: #ce9178; } .code .c { color: #6a9955; } .code .n { color: #b5cea8; }
-
-    /* ---------- Industries tabs ---------- */
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 36px; }
-    .tab {
-      padding: 10px 20px; border-radius: 999px; border: 1px solid var(--line);
-      background: var(--white); cursor: pointer; font-weight: 600; font: inherit; font-size: .93rem;
-    }
-    .tab.active { background: var(--ink); color: var(--white); border-color: var(--ink); }
-    .tab-panel { display: none; grid-template-columns: 1.1fr 1fr; gap: 50px; align-items: center; }
-    .tab-panel.active { display: grid; animation: fade .4s; }
-    @keyframes fade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-    .tab-visual { aspect-ratio: 16/10; border-radius: 14px; }
-    .tab-panel h3 { font-size: 2rem; margin-bottom: 14px; letter-spacing: -.5px; }
-    .tab-panel p { color: var(--grey); margin-bottom: 22px; font-size: 1.05rem; }
-
-    /* ---------- Showcase ---------- */
-    .showcase { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 260px 260px; gap: 16px; }
-    .show {
-      border-radius: 12px; position: relative; overflow: hidden; cursor: pointer;
-      display: flex; align-items: flex-end; padding: 22px; color: var(--white);
-    }
-    .show:first-child { grid-row: span 2; }
-    .show::before { content: ""; position: absolute; inset: 0; background: inherit; transition: transform .5s; z-index: 0; }
-    .show:hover::before { transform: scale(1.06); }
-    .show::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 40%, rgba(0,0,0,.8)); z-index: 1; }
-    .show div { position: relative; z-index: 2; }
-    .show small { text-transform: uppercase; letter-spacing: 1.5px; font-size: .7rem; color: var(--accent-2); font-weight: 700; }
-    .show h4 { font-size: 1.25rem; }
-    .show:first-child h4 { font-size: 1.8rem; }
-    .g1 { background: linear-gradient(160deg, #0d1b4c 0%, #3a1c71 45%, #d76d77 80%, #ffaf7b 100%); }
-    .g2 { background: linear-gradient(200deg, #134e5e, #71b280); }
-    .g3 { background: linear-gradient(160deg, #232526, #414345 50%, #ff512f); }
-    .g4 { background: linear-gradient(140deg, #1d2b64, #f8cdda); }
-    .g5 { background: linear-gradient(140deg, #000428, #004e92 60%, #00e0c6); }
+    .vp-tag { position: absolute; top: 10px; left: 10px; font-size: 11px; color: var(--muted); background: rgba(0,0,0,.4); border: 1px solid var(--border); padding: 3px 8px; border-radius: 6px; }
+    .vp-fps { left: auto; right: 10px; color: var(--green); }
+    .insp { display: grid; gap: 14px; }
+    .comp { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: rgba(255,255,255,.02); }
+    .comp h6 { color: var(--text); text-transform: none; letter-spacing: 0; font-size: 12.5px; margin-bottom: 8px; display: flex; align-items: center; gap: 7px; }
+    .comp h6::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--purple-2); }
+    .kv { display: flex; justify-content: space-between; padding: 3px 0; }
+    .kv em { font-style: normal; color: #e8e4f8; font-family: var(--mono); font-size: 11.5px; }
+    .bar { height: 5px; border-radius: 3px; background: rgba(255,255,255,.08); margin-top: 6px; overflow: hidden; }
+    .bar i { display: block; height: 100%; width: 62%; background: linear-gradient(90deg, var(--purple), var(--pink)); }
+    .ed-console { position: absolute; left: 210px; right: 250px; bottom: 0; height: 30px; display: flex; align-items: center; gap: 10px; padding: 0 12px; background: rgba(10,8,16,.85); border-top: 1px solid var(--border); font: 11.5px var(--mono); color: var(--muted); }
+    .ed-console b { color: var(--green); font-weight: 500; }
 
     /* ---------- Stats ---------- */
-    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; text-align: center; }
-    .stat b { display: block; font-size: clamp(2.2rem, 4vw, 3.2rem); font-weight: 800; letter-spacing: -1px; }
-    .stat span { color: #a9a9a9; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; margin-top: 90px; }
+    .stat { background: var(--bg); padding: 30px 24px; text-align: center; }
+    .stat b { display: block; font-family: var(--font-display); font-size: clamp(1.8rem, 3.4vw, 2.6rem); letter-spacing: -.02em; }
+    .stat span { color: var(--muted); font-size: .92rem; }
 
-    /* ---------- Pricing ---------- */
-    .billing { display: flex; justify-content: center; gap: 10px; align-items: center; margin-bottom: 40px; font-weight: 600; }
-    .switch { width: 48px; height: 26px; border-radius: 999px; background: var(--ink); position: relative; cursor: pointer; border: 0; }
-    .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--white); transition: left .2s; }
-    .switch.on::after { left: 25px; }
-    .save { background: #d9fbe9; color: #0b7a43; font-size: .78rem; padding: 3px 8px; border-radius: 999px; }
-    .plans { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
-    .plan {
-      border: 1px solid var(--line); border-radius: 12px; padding: 30px 24px; background: var(--white);
-      display: flex; flex-direction: column; position: relative;
+    /* ---------- Bento ---------- */
+    .bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
+    .tile {
+      position: relative; overflow: hidden; padding: 28px; border-radius: 18px; min-height: 230px;
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.012));
+      border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: flex-end; gap: 8px;
+      transition: border-color .3s, transform .3s, opacity .9s cubic-bezier(.2,.7,.2,1);
     }
-    .plan.featured { border: 2px solid var(--ink); }
-    .plan .tag { position: absolute; top: -12px; left: 24px; background: var(--ink); color: var(--white); font-size: .72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: 1px; }
-    .plan h3 { font-size: 1.2rem; margin-bottom: 6px; }
-    .plan .who { color: var(--grey); font-size: .9rem; min-height: 44px; }
-    .price { font-size: 2.4rem; font-weight: 800; margin: 18px 0 2px; letter-spacing: -1px; }
-    .price small { font-size: .95rem; font-weight: 500; color: var(--grey); letter-spacing: 0; }
-    .per { color: var(--grey); font-size: .85rem; margin-bottom: 22px; min-height: 20px; }
-    .plan ul { list-style: none; display: grid; gap: 10px; margin: 22px 0 0; font-size: .93rem; }
-    .plan li { padding-left: 24px; position: relative; }
-    .plan li::before { content: "✓"; position: absolute; left: 0; font-weight: 800; }
-    .plan .btn { justify-content: center; }
+    .tile::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
+      background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(139,92,246,.16), transparent 45%);
+    }
+    .tile:hover { border-color: rgba(139,92,246,.4); }
+    .tile:hover::before { opacity: 1; }
+    .tile h3 { font-size: 1.3rem; position: relative; }
+    .tile p { color: var(--muted); font-size: .95rem; position: relative; }
+    .tile .ico { position: relative; width: 42px; height: 42px; border-radius: 11px; display: grid; place-items: center; margin-bottom: 6px; background: rgba(139,92,246,.14); border: 1px solid rgba(139,92,246,.3); color: var(--lilac); }
+    .tile .ico svg { width: 21px; height: 21px; }
+    .t-render { grid-column: span 4; min-height: 330px; }
+    .t-csharp { grid-column: span 2; }
+    .t-vr, .t-net { grid-column: span 3; min-height: 280px; }
+    .t-sm { grid-column: span 2; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; position: relative; }
+    .chips span { font-size: .78rem; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid var(--border); color: #cfcadf; }
+    .art { position: absolute; pointer-events: none; }
+    .orb {
+      right: -40px; top: -40px; width: 300px; height: 300px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fff 0%, #e9d5ff 8%, #a78bfa 28%, #6d28d9 55%, #1e1035 80%);
+      box-shadow: 0 0 80px rgba(139,92,246,.45), inset -30px -40px 60px rgba(0,0,0,.6);
+      animation: float 9s ease-in-out infinite;
+    }
+    .orb2 { right: 230px; top: 40px; width: 90px; height: 90px; background: radial-gradient(circle at 35% 30%, #fff, #f5d0fe 12%, #d946ef 45%, #3b0a45 85%); box-shadow: 0 0 40px rgba(217,70,239,.4); animation-delay: -3s; }
+    .graph { right: 18px; top: 18px; width: 230px; opacity: .9; }
+    .vr-rings { right: -60px; top: -60px; width: 320px; height: 320px; border-radius: 50%; border: 1px solid rgba(167,139,250,.25); box-shadow: 0 0 0 40px rgba(167,139,250,.04), 0 0 0 80px rgba(167,139,250,.03); }
+    .net-dots { right: 20px; top: 20px; width: 240px; height: 150px; }
+    .code-mini { right: 18px; top: 18px; font: 12px/1.7 var(--mono); color: #8c86a6; text-align: left; }
+    .code-mini b { color: var(--lilac); font-weight: 500; }
+
+    /* ---------- Code tabs ---------- */
+    .code-sec { display: grid; grid-template-columns: .9fr 1.1fr; gap: 60px; align-items: center; }
+    .code-sec h2 { font-size: clamp(2rem, 4vw, 2.9rem); margin: 14px 0 16px; }
+    .code-sec > div > p { color: var(--muted); font-size: 1.08rem; margin-bottom: 26px; }
+    .ticks { list-style: none; display: grid; gap: 12px; margin-bottom: 30px; }
+    .ticks li { display: flex; gap: 12px; color: #d6d2e6; }
+    .ticks li::before { content: "✓"; flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: .72rem; font-weight: 800; background: rgba(139,92,246,.18); color: var(--lilac); }
+    .code-card { border-radius: 16px; overflow: hidden; border: 1px solid var(--border-2); background: #0b0912; box-shadow: 0 30px 80px -20px rgba(124,58,237,.4); min-width: 0; }
+    .code-tabs { display: flex; gap: 2px; padding: 8px; background: #110e1a; border-bottom: 1px solid var(--border); overflow-x: auto; }
+    .code-tabs button { background: none; border: 0; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: .86rem; font-weight: 500; color: var(--muted); white-space: nowrap; }
+    .code-tabs button:hover { color: var(--text); }
+    .code-tabs button.active { background: rgba(139,92,246,.2); color: #fff; }
+    .code-file { padding: 10px 18px 0; font: 12px var(--mono); color: var(--dim); }
+    pre.code { margin: 0; padding: 14px 18px 22px; font: 13.4px/1.72 var(--mono); color: #d8d4e8; overflow-x: auto; min-height: 400px; }
+    pre.code[hidden] { display: none; }
+    .tk-k { color: #c792ea; } .tk-t { color: #7fdbca; } .tk-s { color: #ecc48d; } .tk-n { color: #f78c6c; } .tk-c { color: #6b7d8f; font-style: italic; } .tk-f { color: #82aaff; }
+
+    /* ---------- Steps ---------- */
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: step; }
+    .step { padding: 30px; border-radius: 18px; position: relative; }
+    .step::before {
+      counter-increment: step; content: counter(step);
+      width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 20px;
+      font: 700 1.05rem var(--font-display); background: linear-gradient(135deg, #9d6bff, #6d28d9); color: #fff;
+      box-shadow: 0 8px 24px -6px rgba(124,58,237,.8);
+    }
+    .step h3 { font-size: 1.2rem; margin-bottom: 8px; }
+    .step p { color: var(--muted); font-size: .95rem; }
+    .step code { font: .85em var(--mono); background: rgba(255,255,255,.06); padding: 1px 6px; border-radius: 5px; color: var(--lilac); }
+    .req { margin-top: 18px; padding: 26px 30px; border-radius: 18px; display: grid; grid-template-columns: auto 1fr; gap: 30px; align-items: center; }
+    .req h3 { font-size: 1.1rem; }
+    .req ul { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 30px; color: #d6d2e6; font-size: .94rem; }
+    .req li { display: flex; gap: 10px; }
+    .req li::before { content: "›"; color: var(--purple-2); font-weight: 700; }
 
     /* ---------- CTA ---------- */
-    .cta {
-      background: radial-gradient(circle at 15% 50%, rgba(124,58,237,.5), transparent 45%),
-                  radial-gradient(circle at 85% 50%, rgba(168,85,247,.3), transparent 45%), var(--black);
-      color: var(--white); text-align: center;
+    .cta-box {
+      position: relative; overflow: hidden; text-align: center; padding: 80px 30px; border-radius: 28px;
+      background: radial-gradient(80% 120% at 50% 0%, rgba(139,92,246,.35), transparent 60%), linear-gradient(180deg, #150f26, #0c0a14);
+      border: 1px solid rgba(139,92,246,.3);
     }
-    .cta h2 { font-size: clamp(2.2rem, 5vw, 3.6rem); letter-spacing: -1px; line-height: 1.1; margin-bottom: 18px; }
-    .cta p { color: #c9c9c9; font-size: 1.15rem; margin-bottom: 34px; }
-    .cta .hero-actions { justify-content: center; }
-
-    /* ---------- Footer ---------- */
-    footer { background: var(--black); color: #a9a9a9; padding: 70px 0 30px; border-top: 1px solid #1f1f1f; font-size: .92rem; }
-    .foot-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 30px; margin-bottom: 50px; }
-    .foot-grid h5 { color: var(--white); font-size: .95rem; margin-bottom: 14px; }
-    .foot-grid ul { list-style: none; display: grid; gap: 9px; }
-    .foot-grid a:hover { color: var(--white); }
-    .foot-brand p { margin: 14px 0 20px; max-width: 280px; }
-    .socials { display: flex; gap: 10px; }
-    .socials a { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #333; display: grid; place-items: center; font-size: .8rem; font-weight: 700; color: #ddd; }
-    .socials a:hover { background: #1a1a1a; }
-    .foot-bottom { border-top: 1px solid #1f1f1f; padding-top: 24px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
-    .foot-bottom nav { display: flex; gap: 20px; flex-wrap: wrap; }
-
-    /* ---------- Reveal ---------- */
-    .reveal { opacity: 0; transform: translateY(26px); transition: opacity .8s ease, transform .8s ease; }
-    .reveal.visible { opacity: 1; transform: none; }
+    .cta-box::before { content: ""; position: absolute; inset: 0; background: url("assets/emblem.png") center 40% / 520px no-repeat; opacity: .07; mix-blend-mode: screen; pointer-events: none; }
+    .cta-box h2 { font-size: clamp(2.2rem, 5vw, 3.6rem); margin-bottom: 16px; position: relative; }
+    .cta-box p { color: var(--muted); font-size: 1.12rem; margin-bottom: 34px; position: relative; }
+    .cta-box .hero-cta { position: relative; }
 
     /* ---------- Responsive ---------- */
     @media (max-width: 1000px) {
-      .products { grid-template-columns: 1fr 1fr; }
-      .plans { grid-template-columns: 1fr 1fr; }
+      .ed-body { grid-template-columns: 170px 1fr; }
+      .ed-right { display: none; }
+      .ed-console { right: 0; left: 170px; }
+      .t-render, .t-csharp, .t-vr, .t-net { grid-column: span 6; }
+      .t-sm { grid-column: span 3; }
+      .code-sec { grid-template-columns: 1fr; gap: 40px; }
+      .steps { grid-template-columns: 1fr; }
     }
-    @media (max-width: 860px) {
-      .menu, .nav-right { display: none; }
-      .burger { display: block; }
-      header.open .menu {
-        display: flex; flex-direction: column; position: absolute; top: 64px; left: 0; right: 0;
-        background: var(--black); padding: 10px 4% 20px; height: auto; border-bottom: 1px solid #222;
-      }
-      header.open .menu .dropdown { display: none; }
-      header.open .nav-right { display: flex; position: absolute; top: calc(64px + 110px); left: 4%; }
-      .split, .tab-panel { grid-template-columns: 1fr; gap: 36px; }
-      .hero { flex-direction: column; justify-content: center; align-items: stretch; }
-      .hero > .wrap { width: 92%; }
-      .hero-logo { align-self: center; }
-      .hero-logo { position: relative; right: auto; top: auto; width: min(90%, 520px); margin-top: 40px; animation: none; transform: none; }
-      .hero-content { padding: 10px 0 70px; }
-      .split.reverse .split-media { order: 0; }
-      .showcase { grid-template-columns: 1fr 1fr; grid-template-rows: 300px 200px 200px; }
-      .show:first-child { grid-column: span 2; grid-row: auto; }
+    @media (max-width: 700px) {
+      .section { padding: 84px 0; }
+      .ed-body { grid-template-columns: 1fr; height: 300px; min-height: 0; }
+      .ed-left, .ed-menu, .ed-title { display: none; }
+      .ed-console { left: 0; }
       .stats { grid-template-columns: 1fr 1fr; }
-    }
-    @media (max-width: 600px) {
-      .products, .plans { grid-template-columns: 1fr; }
-      .foot-grid { grid-template-columns: 1fr 1fr; }
-      .hero { min-height: 560px; }
-      section { padding: 70px 0; }
+      .t-sm { grid-column: span 6; }
+      .req { grid-template-columns: 1fr; gap: 16px; }
+      .req ul { grid-template-columns: 1fr; }
+      .orb { width: 200px; height: 200px; }
+      .orb2, .graph, .code-mini, .net-dots { display: none; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Announcement -->
-  <div class="announce">
-    📘 The Veltrix C# Script Reference is now live.
-    <a href="script-reference.html">Browse the API</a>
-  </div>
-
-  <!-- Header -->
-  <header id="top-header">
-    <div class="wrap nav">
-      <a href="#" class="logo">
-        <img src="assets/emblem.png" class="logo-emblem" alt="" width="44" height="44"><img src="assets/wordmark.png" class="logo-word" alt="Veltrix" height="18">
+  <!-- ============ NAV ============ -->
+  <header class="site-nav" id="nav">
+    <div class="container">
+      <a href="index.html" class="brand" aria-label="Veltrix home">
+        <img src="assets/emblem.png" class="logo-emblem" alt="" width="46" height="46">
+        <img src="assets/wordmark.png" class="logo-word" alt="Veltrix" height="17">
       </a>
-
-      <ul class="menu">
-        <li><a href="index.html" class="current">Home</a></li>
-        <li><a href="script-reference.html">Script Reference</a></li>
-      </ul>
-
+      <nav class="nav-links">
+        <a href="index.html" class="active">Home</a>
+        <a href="#features">Features</a>
+        <a href="#start">Get started</a>
+        <a href="script-reference.html">Script Reference</a>
+      </nav>
       <div class="nav-right">
-        <a href="https://github.com/Amazingguys679/Veltrix/releases/latest/download/Veltrix_Engine_Realese.zip" class="btn btn-white">Download</a>
+        <div id="account-slot" style="display:flex;gap:8px;align-items:center"></div>
+        <a class="btn btn-primary btn-sm" href="https://github.com/Amazingguys679/Veltrix/releases/latest/download/Veltrix_Engine_Realese.zip" data-download>Download</a>
       </div>
-
-      <button class="burger" aria-label="Menu" onclick="document.getElementById('top-header').classList.toggle('open')">☰</button>
+      <button class="nav-burger" aria-label="Menu" onclick="document.getElementById('nav').classList.toggle('open')">☰</button>
     </div>
   </header>
 
   <main>
-    <!-- Hero -->
+    <!-- ============ HERO ============ -->
     <section class="hero">
-      <canvas id="scene"></canvas>
-      <img src="assets/logo-full.jpg" class="hero-logo" alt="Veltrix logo" width="1000" height="523">
-      <div class="wrap">
-        <div class="hero-content">
-          <div class="eyebrow">Real-time development platform</div>
-          <h1>Build worlds.<br>Ship anywhere.</h1>
-          <p>Veltrix Engine gives you everything you need to create, run and grow 3D and XR games and interactive experiences.</p>
-          <div class="hero-actions">
-            <a href="https://github.com/Amazingguys679/Veltrix/releases/latest/download/Veltrix_Engine_Realese.zip" class="btn btn-white">⬇ Download Veltrix (189 MB)</a>
-            <a href="script-reference.html" class="btn btn-outline-light">Script Reference</a>
-          </div>
+      <div class="aurora"><span></span><span></span><span></span></div>
+      <div class="grid-bg"></div>
+      <div class="container">
+        <a href="#start" class="pill reveal"><b>v1.0</b> Veltrix Engine is out now — get started →</a>
+        <img src="assets/logo-full.jpg" class="hero-logo reveal" alt="Veltrix" width="1000" height="523">
+        <h1 class="reveal">Build <span class="grad-text">3D &amp; VR worlds</span> that feel alive.</h1>
+        <p class="lead reveal">A real-time game engine with a PBR renderer, C# scripting, VR support and multiplayer built in. Free to download.</p>
+        <div class="hero-cta reveal">
+          <a class="btn btn-primary btn-lg" href="https://github.com/Amazingguys679/Veltrix/releases/latest/download/Veltrix_Engine_Realese.zip" data-download>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
+            Download for Windows
+          </a>
+          <a class="btn btn-ghost btn-lg" href="script-reference.html">Explore the API</a>
         </div>
-      </div>
-    </section>
+        <div class="hero-meta reveal">
+          <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5l7.5-1v7H3zm0 13l7.5 1v-7H3zm8.5 1.2L21 21v-8.5h-9.5zm0-15.4V11.5H21V3z"/></svg>Windows 10 / 11</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8l-9-5-9 5v8l9 5z"/></svg><span id="dl-size">189 MB</span>&nbsp;· free</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M14 5l-4 14"/></svg>C# on .NET 8</span>
+        </div>
 
-    <!-- Features (dark) -->
-    <section class="dark" id="features">
-      <div class="wrap">
-        <div class="split reveal">
-          <div class="split-media">
-            <div class="editor">
-              <div class="editor-bar"><i></i><i></i><i></i><b>Veltrix Editor — MainLevel.vxscene</b></div>
-              <div class="editor-main">
-                <div class="panel">
-                  <div style="color:#ddd">▾ Scene</div>
-                  <div>&nbsp;&nbsp;Main Camera</div>
-                  <div>&nbsp;&nbsp;Sun Light</div>
-                  <div class="sel">&nbsp;&nbsp;Player</div>
-                  <div>&nbsp;&nbsp;Terrain</div>
-                  <div>&nbsp;&nbsp;Enemies</div>
-                  <div>&nbsp;&nbsp;UI Canvas</div>
+        <!-- Editor preview -->
+        <div class="preview-wrap reveal">
+          <div class="preview" id="preview">
+            <div class="ed-bar">
+              <div class="ed-dots"><i></i><i></i><i></i></div>
+              <div class="ed-menu"><span>File</span><span>Edit</span><span>Create</span><span>View</span><span>Build</span></div>
+              <div class="ed-play"><b class="on">▶</b><b>❚❚</b><b>⏭</b></div>
+              <span class="ed-title">Veltrix Editor — MainLevel.vxscene</span>
+            </div>
+            <div class="ed-body">
+              <div class="ed-panel ed-left">
+                <h6>Scene</h6>
+                <div class="tree">
+                  <div>Main Camera</div><div>Sun Light</div><div class="sel">Player</div>
+                  <div class="in">Body</div><div class="in">Camera Rig</div>
+                  <div>Crystal</div><div>Tower</div><div>Crates</div><div>Terrain</div><div>Network Manager</div>
                 </div>
-                <div class="viewport"><canvas id="mini"></canvas></div>
-                <div class="panel">
-                  <div style="color:#ddd">Inspector</div>
-                  <div class="prop">Position <em>0, 1, 0</em></div>
-                  <div class="prop">Rotation <em>0, 45, 0</em></div>
-                  <div class="prop">Scale <em>1, 1, 1</em></div>
-                  <div style="color:#ddd;margin-top:6px">Rigidbody</div>
-                  <div class="prop">Mass <em>1.0</em></div>
-                  <div class="prop">Gravity <em>On</em></div>
+              </div>
+              <div class="viewport">
+                <canvas id="viewport"></canvas>
+                <span class="vp-tag">Perspective · Lit</span>
+                <span class="vp-tag vp-fps" id="fps">144 FPS</span>
+              </div>
+              <div class="ed-panel ed-right">
+                <h6>Inspector</h6>
+                <div class="insp">
+                  <div class="comp"><h6>Transform</h6>
+                    <div class="kv">Position <em id="insp-pos">0.0, 0.5, 0.0</em></div>
+                    <div class="kv">Rotation <em id="insp-rot">0, 0, 0</em></div>
+                    <div class="kv">Scale <em>1, 1, 1</em></div></div>
+                  <div class="comp"><h6>Rigidbody</h6>
+                    <div class="kv">Mass <em>1.0</em></div><div class="kv">Use Gravity <em>true</em></div></div>
+                  <div class="comp"><h6>PlayerController.cs</h6>
+                    <div class="kv">Speed <em>5.0</em></div><div class="bar"><i></i></div></div>
+                  <div class="comp"><h6>Mesh Renderer</h6>
+                    <div class="kv">Metallic <em>0.8</em></div><div class="kv">Roughness <em>0.25</em></div></div>
                 </div>
               </div>
             </div>
-          </div>
-          <div>
-            <div class="eyebrow">Editor</div>
-            <h3>An editor built for how you actually work</h3>
-            <p>Build scenes in a live viewport, tweak objects in the Inspector and press Play to test instantly — then build a standalone game with one click.</p>
-            <ul class="checks">
-              <li>Real-time scene editing and play mode</li>
-              <li>Deferred PBR renderer with shadows, reflections and global illumination</li>
-              <li>Shader Graph for custom materials, plus built-in physics, audio and animation</li>
-            </ul>
-            <a href="https://github.com/Amazingguys679/Veltrix/releases/latest/download/Veltrix_Engine_Realese.zip" class="btn btn-white">Download the editor</a>
+            <div class="ed-console"><b>✓</b> Scripts compiled in 0.42s · 0 errors</div>
           </div>
         </div>
 
-        <div class="split reverse reveal">
-          <div class="split-media">
-            <div class="code">
-<span class="c">// PlayerController.cs</span><br>
-<span class="k">using</span> Veltrix;<br><br>
-<span class="k">public class</span> <span class="t">PlayerController</span> : <span class="t">EngineBehaviour</span><br>
-{<br>
-&nbsp;&nbsp;<span class="k">public float</span> Speed = <span class="n">5f</span>; <span class="c">// shows in the Inspector</span><br><br>
-&nbsp;&nbsp;<span class="k">void</span> <span class="f">Update</span>()<br>
-&nbsp;&nbsp;{<br>
-&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">float</span> x = <span class="t">Input</span>.<span class="f">GetAxis</span>(<span class="s">"Horizontal"</span>);<br>
-&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">float</span> z = -<span class="t">Input</span>.<span class="f">GetAxis</span>(<span class="s">"Vertical"</span>);<br>
-&nbsp;&nbsp;&nbsp;&nbsp;<span class="t">Vector3</span> move = <span class="k">new</span> <span class="t">Vector3</span>(x, <span class="n">0</span>, z);<br>
-&nbsp;&nbsp;&nbsp;&nbsp;transform.<span class="f">Translate</span>(move * Speed * <span class="t">Time</span>.deltaTime);<br>
-&nbsp;&nbsp;}<br>
-}
-            </div>
-          </div>
-          <div>
-            <div class="eyebrow">Scripting</div>
-            <h3>Code that stays out of your way</h3>
-            <p>Write gameplay in C# on .NET 8 with a clean, familiar API. Scripts recompile automatically when you save, and you can debug with breakpoints in Visual Studio.</p>
-            <ul class="checks">
-              <li>Automatic recompile — errors show right in the Console</li>
-              <li>Built-in multiplayer, voice chat and VR / XR support</li>
-              <li>Full API documented in the Script Reference</li>
-            </ul>
-            <a href="script-reference.html" class="btn btn-white">Open the Script Reference</a>
-          </div>
+        <div class="stats reveal">
+          <div class="stat"><b data-count="67">0</b><span>C# script classes</span></div>
+          <div class="stat"><b data-count="572">0</b><span>documented API members</span></div>
+          <div class="stat"><b>PBR</b><span>deferred renderer</span></div>
+          <div class="stat"><b>VR</b><span>OpenXR ready</span></div>
         </div>
       </div>
     </section>
 
-    <!-- CTA -->
-    <section class="cta">
-      <div class="wrap reveal">
-        <h2>Start creating with Veltrix today</h2>
-        <p>Free to download. Free to learn. Free to build your first 3D game.</p><p style="font-size:.9rem;margin-top:-20px">Windows · .zip · 189 MB — unzip and run <strong>Veltrix Launcher.exe</strong> to get started.</p>
-        <div class="hero-actions">
-          <a href="https://github.com/Amazingguys679/Veltrix/releases/latest/download/Veltrix_Engine_Realese.zip" class="btn btn-white">⬇ Download Veltrix (189 MB)</a>
-          <a href="script-reference.html" class="btn btn-outline-light">Read the Script Reference</a>
+    <!-- ============ FEATURES ============ -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Features</span>
+          <h2>Everything you need to <span class="grad-text">build and ship</span></h2>
+          <p>Rendering, scripting, physics, VR and multiplayer — all in one engine, all working together out of the box.</p>
+        </div>
+
+        <div class="bento">
+          <article class="tile t-render reveal">
+            <div class="art orb"></div><div class="art orb orb2"></div>
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></div>
+            <h3>Deferred PBR renderer</h3>
+            <p>Physically based materials with cascaded sun shadows, reflections, global illumination and ambient occlusion — plus fog, glow, motion blur and depth of field.</p>
+            <div class="chips"><span>Shadows</span><span>Reflections</span><span>GI</span><span>SSAO</span><span>Bloom</span><span>Volumetrics</span><span>Spot lights</span></div>
+          </article>
+
+          <article class="tile t-csharp reveal">
+            <div class="art code-mini"><b>class</b> Player :<br>&nbsp;EngineBehaviour<br>{ <b>void</b> Update()<br>&nbsp;&nbsp;{ … } }</div>
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3"/></svg></div>
+            <h3>C# scripting</h3>
+            <p>Write gameplay in C#. Scripts recompile when you save and you can debug with breakpoints in Visual Studio.</p>
+          </article>
+
+          <article class="tile t-vr reveal">
+            <div class="art vr-rings"></div>
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h18v8h-6l-2-3h-2l-2 3H3z"/></svg></div>
+            <h3>VR ready</h3>
+            <p>OpenXR support for SteamVR, Meta Quest Link and Windows Mixed Reality, with controller input, haptics and a built-in Gorilla-style locomotion rig.</p>
+            <div class="chips"><span>OpenXR</span><span>Quest Link</span><span>SteamVR</span><span>Haptics</span></div>
+          </article>
+
+          <article class="tile t-net reveal">
+            <svg class="art net-dots" viewBox="0 0 240 150" fill="none">
+              <g stroke="rgba(167,139,250,.35)" stroke-width="1.2"><path d="M40 40L120 75L200 35M120 75L60 120M120 75L190 115M40 40L60 120M200 35L190 115"/></g>
+              <g fill="#a78bfa"><circle cx="120" cy="75" r="8"/><circle cx="40" cy="40" r="5"/><circle cx="200" cy="35" r="5"/><circle cx="60" cy="120" r="5"/><circle cx="190" cy="115" r="5"/></g>
+            </svg>
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg></div>
+            <h3>Multiplayer built in</h3>
+            <p>Find or host a game on your network automatically, invite friends with a code, or go online with Photon Cloud. Proximity voice chat included.</p>
+            <div class="chips"><span>Rooms</span><span>Networked objects</span><span>Events</span><span>Voice chat</span></div>
+          </article>
+
+          <article class="tile t-sm reveal">
+            <svg class="art graph" viewBox="0 0 260 120" fill="none">
+              <rect x="6" y="10" width="80" height="44" rx="8" fill="#1a1530" stroke="rgba(167,139,250,.4)"/>
+              <rect x="6" y="66" width="80" height="44" rx="8" fill="#1a1530" stroke="rgba(167,139,250,.4)"/>
+              <rect x="170" y="36" width="84" height="50" rx="8" fill="#1a1530" stroke="rgba(232,121,249,.5)"/>
+              <path d="M86 32C130 32 126 56 170 56M86 88C130 88 126 68 170 68" stroke="#a78bfa" stroke-width="2"/>
+              <circle cx="86" cy="32" r="4" fill="#a78bfa"/><circle cx="86" cy="88" r="4" fill="#a78bfa"/><circle cx="170" cy="56" r="4" fill="#e879f9"/><circle cx="170" cy="68" r="4" fill="#e879f9"/>
+            </svg>
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/><path d="M10 7h2a2 2 0 012 2v6a2 2 0 002 2"/></svg></div>
+            <h3>Shader Graph</h3>
+            <p>Build custom materials by connecting nodes — every object using the graph updates live.</p>
+          </article>
+
+          <article class="tile t-sm reveal">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></div>
+            <h3>Physics</h3>
+            <p>Rigidbodies, colliders, triggers, raycasts and a character controller, with collision callbacks in C#.</p>
+          </article>
+
+          <article class="tile t-sm reveal">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17V7l8-4 8 4v10l-8 4z"/><path d="M12 12l8-5M12 12v9M12 12L4 7"/></svg></div>
+            <h3>One-click builds</h3>
+            <p>Press Build &amp; Run to turn your project into a standalone game you can zip up and share.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CODE ============ -->
+    <section class="section" style="padding-top:40px">
+      <div class="container code-sec">
+        <div class="reveal">
+          <span class="eyebrow">Scripting</span>
+          <h2>Code that feels <span class="grad-text">familiar</span></h2>
+          <p>Inherit from <code style="font-family:var(--mono);color:var(--lilac)">EngineBehaviour</code>, drop the script on an object and press Play. Public fields show up in the Inspector so you can tweak them without touching code.</p>
+          <ul class="ticks">
+            <li>Automatic recompile — errors show right in the Console</li>
+            <li>Awake, Start, Update, FixedUpdate, collisions and coroutines</li>
+            <li>Every class documented in the Script Reference</li>
+          </ul>
+          <a href="script-reference.html" class="btn btn-ghost">Open the Script Reference →</a>
+        </div>
+        <div class="code-card reveal">
+          <div class="code-tabs" role="tablist">
+            <button class="active" data-code="move">Movement</button>
+            <button data-code="phys">Physics</button>
+            <button data-code="net">Multiplayer</button>
+            <button data-code="vr">VR</button>
+          </div>
+          <div class="code-file" id="code-file">PlayerController.cs</div>
+<pre class="code" data-code="move" data-file="PlayerController.cs">using Veltrix;
+
+public class PlayerController : EngineBehaviour
+{
+    public float Speed = 5f;      // editable in the Inspector
+
+    void Update()
+    {
+        float x = Input.GetAxis("Horizontal");
+        float z = -Input.GetAxis("Vertical");   // forward is -Z
+        transform.Translate(new Vector3(x, 0, z) * Speed * Time.deltaTime);
+    }
+}</pre>
+<pre class="code" data-code="phys" data-file="Jumper.cs" hidden>using Veltrix;
+
+public class Jumper : EngineBehaviour
+{
+    public float JumpForce = 6f;
+    Rigidbody body;
+
+    void Start() =&gt; body = GetComponent&lt;Rigidbody&gt;();
+
+    void Update()
+    {
+        bool grounded = Physics.Raycast(transform.position, Vector3.down, 1.1f);
+        if (grounded &amp;&amp; Input.GetKeyDown(KeyCode.Space))
+            body.AddForce(Vector3.up * JumpForce, ForceMode.Impulse);
+    }
+
+    void OnCollisionEnter(Collision hit)
+    {
+        Debug.Log("Bumped into " + hit.gameObject.name);
+    }
+}</pre>
+<pre class="code" data-code="net" data-file="Lobby.cs" hidden>using Veltrix;
+
+public class Lobby : EngineBehaviour
+{
+    void Start()
+    {
+        Network.gameId = "my-game";
+        Network.OnConnected += () =&gt; Network.JoinRandomRoom();
+        Network.OnJoinedRoom += () =&gt;
+            Network.Instantiate("Assets/Prefabs/Player.vxprefab",
+                                Vector3.zero, Quaternion.identity);
+        Network.Connect();   // finds or hosts a server on your LAN
+    }
+
+    // Everyone in the room gets this event
+    public void Wave() =&gt; Network.RaiseEvent("wave", NetTarget.All);
+}</pre>
+<pre class="code" data-code="vr" data-file="Blaster.cs" hidden>using Veltrix;
+
+public class Blaster : EngineBehaviour
+{
+    void Update()
+    {
+        if (!XR.GetButtonDown(XRNode.RightHand, XRButton.Trigger)) return;
+
+        XRPose aim = XR.GetPose(XRNode.RightHand, aim: true);
+        Vector3 dir = aim.rotation * Vector3.forward;
+
+        if (Physics.Raycast(aim.position, dir, out RaycastHit hit, 50f))
+            Destroy(hit.gameObject);
+
+        XR.SendHapticImpulse(XRNode.RightHand, 0.6f, 0.08f);
+    }
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ GET STARTED ============ -->
+    <section class="section" id="start">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Get started</span>
+          <h2>From download to <span class="grad-text">first scene</span> in minutes</h2>
+          <p>No complicated installer. Unzip, open the launcher and start building.</p>
+        </div>
+        <div class="steps">
+          <div class="step card reveal"><h3>Download &amp; unzip</h3><p>Download Veltrix and extract the zip anywhere on your PC.</p></div>
+          <div class="step card reveal"><h3>Open the launcher</h3><p>Double-click <code>Veltrix Launcher.exe</code>. If it says "Not built yet", click <strong>Build Engine</strong> and wait about a minute.</p></div>
+          <div class="step card reveal"><h3>Create a project</h3><p>Click <strong>New Project</strong>, pick <strong>3D</strong> or <strong>VR</strong>, then <strong>Open</strong> — the Veltrix Editor opens with your project.</p></div>
+        </div>
+        <div class="req card reveal">
+          <h3>System requirements</h3>
+          <ul>
+            <li>Windows 10 or 11 (64-bit)</li>
+            <li>GPU with OpenGL 3.3+ (4.6 recommended)</li>
+            <li>.NET 8 SDK for C# scripting</li>
+            <li>Visual Studio 2022 + CMake to build from source</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CTA ============ -->
+    <section class="section" style="padding-top:20px">
+      <div class="container">
+        <div class="cta-box reveal">
+          <h2>Ready to build your <span class="grad-text">world</span>?</h2>
+          <p>Veltrix Engine is free. Download it and make something amazing.</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary btn-lg" href="https://github.com/Amazingguys679/Veltrix/releases/latest/download/Veltrix_Engine_Realese.zip" data-download>Download Veltrix</a>
+            <button class="btn btn-ghost btn-lg" id="cta-account" hidden>Create a free account</button>
+            <a class="btn btn-ghost btn-lg" href="script-reference.html" id="cta-docs">Read the docs</a>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Footer -->
-  <footer>
-    <div class="wrap">
-      <div class="foot-grid">
-        <div class="foot-brand">
-          <a href="index.html" class="logo" style="color:#fff">
-            <img src="assets/emblem.png" class="logo-emblem" alt="" width="44" height="44"><img src="assets/wordmark.png" class="logo-word" alt="Veltrix" height="18">
-          </a>
+  <!-- ============ FOOTER ============ -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="top">
+        <div class="about">
+          <a href="index.html" class="brand"><img src="assets/emblem.png" class="logo-emblem" alt="" width="46" height="46"><img src="assets/wordmark.png" class="logo-word" alt="Veltrix" height="17"></a>
           <p>A real-time 3D engine for building games and interactive worlds.</p>
         </div>
-        <div><h5>Veltrix</h5><ul><li><a href="index.html">Home</a></li><li><a href="script-reference.html">Script Reference</a></li><li><a href="https://github.com/Amazingguys679/Veltrix/releases/latest/download/Veltrix_Engine_Realese.zip">Download</a></li></ul></div>
+        <div><h5>Engine</h5><ul><li><a href="#features">Features</a></li><li><a href="#start">Get started</a></li><li><a href="https://github.com/Amazingguys679/Veltrix/releases/latest/download/Veltrix_Engine_Realese.zip" data-download>Download</a></li></ul></div>
+        <div><h5>Developers</h5><ul><li><a href="script-reference.html">Script Reference</a></li><li><a href="account.html">My account</a></li><li><a href="https://github.com/Amazingguys679/Veltrix">GitHub</a></li></ul></div>
       </div>
-      <div class="foot-bottom">
-        <span>© <span id="year"></span> Veltrix Engine · veltrixengine.xyz</span>
-      </div>
+      <div class="bottom"><span>© <span id="year"></span> Veltrix Engine</span><span>www.veltrixengine.xyz</span></div>
     </div>
   </footer>
 
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/auth.js"></script>
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
+    document.getElementById('dl-size').textContent = VELTRIX_CONFIG.downloadSize;
 
-    // Close mobile menu on link click
-    document.querySelectorAll('.menu a, .nav-right a').forEach(a =>
-      a.addEventListener('click', () => document.getElementById('top-header').classList.remove('open')));
+    // "Create a free account" in the bottom banner: only when accounts are on and you're signed out
+    const ctaAcc = document.getElementById('cta-account');
+    ctaAcc.addEventListener('click', () => VeltrixAuth.openAuth('signup'));
+    VeltrixAuth.onChange(u => {
+      const show = VeltrixAuth.enabled && !u;
+      ctaAcc.hidden = !show;
+      document.getElementById('cta-docs').hidden = show;
+    });
 
-    // Reveal on scroll + count-up stats
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        if (!e.isIntersecting) return;
-        e.target.classList.add('visible');
-        const num = e.target.querySelector('[data-count]');
-        if (num) countUp(num);
-        io.unobserve(e.target);
+    // close mobile nav on link click
+    document.querySelectorAll('.nav-links a').forEach(a => a.addEventListener('click', () => document.getElementById('nav').classList.remove('open')));
+
+    // reveal on scroll + count-up numbers
+    const io = new IntersectionObserver(entries => entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('visible');
+      e.target.querySelectorAll('[data-count]').forEach(n => {
+        const end = +n.dataset.count, t0 = performance.now();
+        (function tick(t) { const p = Math.min((t - t0) / 1500, 1); n.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(tick); })(t0);
       });
-    }, { threshold: 0.12 });
-    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+      io.unobserve(e.target);
+    }), { threshold: .12 });
+    document.querySelectorAll('.bento .reveal, .steps .reveal').forEach((n, i) => n.style.transitionDelay = (i % 3) * 80 + 'ms');
+    document.querySelectorAll('.reveal').forEach(n => io.observe(n));
 
-    function countUp(el) {
-      const target = +el.dataset.count, suffix = el.dataset.suffix || '';
-      const start = performance.now(), dur = 1400;
-      (function tick(now) {
-        const p = Math.min((now - start) / dur, 1);
-        el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))) + suffix;
-        if (p < 1) requestAnimationFrame(tick);
-      })(start);
+    // tile spotlight follows the mouse
+    document.querySelectorAll('.tile').forEach(t => t.addEventListener('mousemove', e => {
+      const r = t.getBoundingClientRect();
+      t.style.setProperty('--mx', (e.clientX - r.left) + 'px'); t.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    }));
+
+    // editor preview tilts flat as you scroll to it
+    const preview = document.getElementById('preview');
+    function tilt() {
+      const r = preview.getBoundingClientRect(), vh = innerHeight;
+      const p = Math.min(Math.max((vh - r.top) / (vh * .9), 0), 1);
+      preview.style.transform = `rotateX(${14 * (1 - p)}deg) scale(${.96 + .04 * p})`;
     }
+    addEventListener('scroll', tilt, { passive: true }); tilt();
 
-    // ---------- 3D wireframe scene (hero + editor viewport) ----------
-    function makeScene(canvas, opts) {
-      const ctx = canvas.getContext('2d');
-      let w, h, dpr;
-      function resize() {
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = canvas.clientWidth; h = canvas.clientHeight;
-        canvas.width = w * dpr; canvas.height = h * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // ---------- C# syntax highlighting ----------
+    const KW = new Set('using public private protected internal class struct void float int bool string var new return if else for foreach while true false null static out in this override readonly const'.split(' '));
+    document.querySelectorAll('pre.code').forEach(pre => {
+      const src = pre.textContent;
+      const re = /(\/\/[^\n]*)|("(?:[^"\\]|\\.)*")|(\b\d+(?:\.\d+)?f?\b)|([A-Za-z_]\w*)(\s*\()?|([^\w"/]+|\/)/g;
+      const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      let out = '', m;
+      while ((m = re.exec(src))) {
+        if (m[1]) out += `<span class="tk-c">${esc(m[1])}</span>`;
+        else if (m[2]) out += `<span class="tk-s">${esc(m[2])}</span>`;
+        else if (m[3]) out += `<span class="tk-n">${m[3]}</span>`;
+        else if (m[4]) {
+          const w = m[4], call = m[5];
+          const cls = KW.has(w) ? 'tk-k' : call ? 'tk-f' : /^[A-Z]/.test(w) ? 'tk-t' : '';
+          out += (cls ? `<span class="${cls}">${w}</span>` : w) + (call ? esc(call) : '');
+        } else out += esc(m[6]);
       }
-      resize(); window.addEventListener('resize', resize);
+      pre.innerHTML = out;
+    });
+    document.querySelectorAll('.code-tabs button').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('.code-tabs button').forEach(x => x.classList.toggle('active', x === b));
+      document.querySelectorAll('pre.code').forEach(p => { p.hidden = p.dataset.code !== b.dataset.code; if (!p.hidden) document.getElementById('code-file').textContent = p.dataset.file; });
+    }));
 
-      const cubeV = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
-      const cubeE = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
-      const objs = opts.objects;
-      let mx = 0, my = 0;
-      if (opts.mouse) window.addEventListener('mousemove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
-
-      function project(x, y, z, camYaw, camPitch) {
-        let cx = Math.cos(camYaw), sx = Math.sin(camYaw);
-        let x1 = x * cx - z * sx, z1 = x * sx + z * cx;
-        let cp = Math.cos(camPitch), sp = Math.sin(camPitch);
-        let y1 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
-        z2 += opts.camDist;
-        const f = opts.fov * Math.min(w, h) / z2;
-        return [w * opts.cx + x1 * f, h * .5 - y1 * f, z2];
+    // ---------- Live 3D viewport (shaded boxes, painter's algorithm) ----------
+    (function viewport() {
+      const cv = document.getElementById('viewport'), ctx = cv.getContext('2d');
+      let w = 0, h = 0, running = false, frames = 0, fpsT = 0;
+      function size() {
+        const dpr = Math.min(devicePixelRatio || 1, 2);
+        w = cv.clientWidth; h = cv.clientHeight;
+        cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
+      new ResizeObserver(size).observe(cv); size();
+
+      const boxes = [
+        { p: [0, .5, 0], s: [1, 1, 1], c: [139, 92, 246], sel: true, spin: true },
+        { p: [-2.4, .45, 1.2], s: [.9, .9, .9], c: [226, 222, 240] },
+        { p: [2.3, 1.1, -1.4], s: [.8, 2.2, .8], c: [196, 181, 253] },
+        { p: [1.8, .3, 1.9], s: [.6, .6, .6], c: [232, 121, 249] },
+        { p: [-1.8, 1.4, -2.3], s: [1.3, 2.8, 1.3], c: [76, 62, 120] },
+        { p: [-0.9, .25, 2.4], s: [.5, .5, .5], c: [167, 139, 250] },
+        { p: [3.4, .4, 1], s: [.8, .8, .8], c: [90, 78, 140] },
+      ];
+      const norm = v => { const l = Math.hypot(...v); return v.map(x => x / l); };
+      const L = norm([-.45, .85, .35]);
+      const FACES = [[[0,1,2,3],[0,0,-1]],[[5,4,7,6],[0,0,1]],[[4,0,3,7],[-1,0,0]],[[1,5,6,2],[1,0,0]],[[3,2,6,7],[0,1,0]],[[4,5,1,0],[0,-1,0]]];
+      const CORNERS = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
+      const poly = pts => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); };
 
       function frame(t) {
-        t *= .001;
+        if (!running) return;
+        requestAnimationFrame(frame);
+        const ts = t / 1000;
+        frames++; if (t - fpsT > 1000) { document.getElementById('fps').textContent = Math.min(144, Math.round(frames * 1000 / (t - fpsT))) + ' FPS'; frames = 0; fpsT = t; }
         ctx.clearRect(0, 0, w, h);
-        const yaw = t * .08 + mx * .6, pitch = .32 + my * .2;
-
-        // Ground grid
+        const yaw = ts * .12 + .6, pitch = .42, dist = 10.5, target = [0, .6, 0];
+        const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+        const cam = [target[0] + sy * cp * dist, target[1] + sp * dist, target[2] + cy * cp * dist];
+        const f = Math.min(w, h) * 1.35;
+        function proj(v) {
+          const x = v[0] - target[0], y = v[1] - target[1], z = v[2] - target[2];
+          const x1 = x * cy - z * sy, z1 = x * sy + z * cy;
+          const y1 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
+          const d = dist - z2;
+          return [w / 2 + x1 * f / d, h * .55 - y1 * f / d, d];
+        }
+        // floor grid
         ctx.lineWidth = 1;
-        const G = opts.grid, step = 2;
-        for (let i = -G; i <= G; i += step) {
-          for (const [a, b] of [[[i,-2,-G],[i,-2,G]], [[-G,-2,i],[G,-2,i]]]) {
-            const p1 = project(...a, yaw, pitch), p2 = project(...b, yaw, pitch);
-            if (p1[2] < .5 || p2[2] < .5) continue;
-            ctx.strokeStyle = `rgba(${opts.gridColor},${.18 - Math.abs(i) / G * .14})`;
+        for (let i = -6; i <= 6; i++) {
+          for (const [a, b] of [[[i, 0, -6], [i, 0, 6]], [[-6, 0, i], [6, 0, i]]]) {
+            const p1 = proj(a), p2 = proj(b);
+            ctx.strokeStyle = i === 0 ? 'rgba(167,139,250,.35)' : `rgba(255,255,255,${.07 - Math.abs(i) * .008})`;
             ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
           }
         }
-
-        // Objects
-        objs.forEach((o, k) => {
-          const r = t * o.spin, bob = Math.sin(t * 1.2 + k) * .3;
-          const cr = Math.cos(r), sr = Math.sin(r);
-          const pts = cubeV.map(([x, y, z]) => {
-            x *= o.s; y *= o.s; z *= o.s;
-            let x1 = x * cr - z * sr, z1 = x * sr + z * cr;
-            let y1 = y * Math.cos(r * .7) - z1 * Math.sin(r * .7);
-            let z2 = y * Math.sin(r * .7) + z1 * Math.cos(r * .7);
-            return project(x1 + o.x, y1 + o.y + bob, z2 + o.z, yaw, pitch);
+        // shadows, then faces sorted back to front
+        const faces = [];
+        boxes.forEach(b => {
+          const bob = b.sel ? Math.sin(ts * 1.6) * .12 : 0;
+          const r = b.spin ? ts * .7 : 0, cr = Math.cos(r), sr = Math.sin(r);
+          const world = CORNERS.map(([x, y, z]) => {
+            x *= b.s[0] / 2; y *= b.s[1] / 2; z *= b.s[2] / 2;
+            return [b.p[0] + x * cr - z * sr, b.p[1] + bob + y, b.p[2] + x * sr + z * cr];
           });
-          ctx.strokeStyle = o.color; ctx.lineWidth = o.lw || 1.5;
-          ctx.shadowColor = o.color; ctx.shadowBlur = opts.glow;
-          ctx.beginPath();
-          cubeE.forEach(([a, b]) => { ctx.moveTo(pts[a][0], pts[a][1]); ctx.lineTo(pts[b][0], pts[b][1]); });
-          ctx.stroke();
-          ctx.shadowBlur = 0;
+          const hgt = b.p[1] + bob + b.s[1] * .5;
+          const sh = [0, 1, 5, 4].map(i => proj([world[i][0] - L[0] / L[1] * hgt * .5, 0.001, world[i][2] - L[2] / L[1] * hgt * .5]));
+          ctx.fillStyle = 'rgba(0,0,0,.35)'; poly(sh); ctx.fill();
+          FACES.forEach(([idx, n0]) => {
+            const n = [n0[0] * cr - n0[2] * sr, n0[1], n0[0] * sr + n0[2] * cr];
+            const c = idx.reduce((a, i) => a.map((s, j) => s + world[i][j] / 4), [0, 0, 0]);
+            if (n[0] * (cam[0] - c[0]) + n[1] * (cam[1] - c[1]) + n[2] * (cam[2] - c[2]) <= 0) return;
+            const pts = idx.map(i => proj(world[i]));
+            const diff = Math.max(0, n[0] * L[0] + n[1] * L[1] + n[2] * L[2]);
+            const k = .28 + .72 * diff + (n[1] > .5 ? .12 : 0);
+            faces.push({ pts, depth: pts.reduce((a, p) => a + p[2], 0) / 4, col: b.c.map(v => Math.min(255, Math.round(v * k))), sel: b.sel });
+          });
         });
-        requestAnimationFrame(frame);
+        faces.sort((a, b) => b.depth - a.depth).forEach(fc => {
+          poly(fc.pts);
+          ctx.fillStyle = `rgb(${fc.col})`; ctx.fill();
+          ctx.strokeStyle = fc.sel ? 'rgba(255,190,90,.95)' : 'rgba(0,0,0,.25)'; ctx.lineWidth = fc.sel ? 1.6 : 1; ctx.stroke();
+        });
+        // move gizmo on the selected object
+        const s = boxes[0], bob = Math.sin(ts * 1.6) * .12, o = [s.p[0], s.p[1] + bob, s.p[2]], po = proj(o);
+        [[[1.3, 0, 0], '#f2545b'], [[0, 1.3, 0], '#5fd068'], [[0, 0, 1.3], '#4f8cff']].forEach(([d, col]) => {
+          const pe = proj([o[0] + d[0], o[1] + d[1], o[2] + d[2]]);
+          ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(po[0], po[1]); ctx.lineTo(pe[0], pe[1]); ctx.stroke();
+          ctx.fillStyle = col; ctx.beginPath(); ctx.arc(pe[0], pe[1], 4.5, 0, Math.PI * 2); ctx.fill();
+        });
+        document.getElementById('insp-pos').textContent = `0.0, ${(0.5 + bob).toFixed(2)}, 0.0`;
+        document.getElementById('insp-rot').textContent = `0, ${Math.round((ts * .7 * 180 / Math.PI) % 360)}, 0`;
       }
-      requestAnimationFrame(frame);
-    }
-
-    makeScene(document.getElementById('scene'), {
-      cx: .72, camDist: 19, fov: 1.1, grid: 20, glow: 12, mouse: true, gridColor: '150,100,255',
-      objects: [
-        { x: 7, y: 3.2, z: -2, s: .6, spin: -.6, color: '#c084fc' },
-        { x: -7.5, y: 2.6, z: 1, s: .5, spin: .8, color: '#a78bfa' },
-        { x: 6.5, y: -2.6, z: 3, s: .5, spin: .5, color: '#7c3aed' },
-        { x: -6, y: -2.2, z: -3, s: .7, spin: -.3, color: '#8b5cf6' }
-      ]
-    });
-
-    makeScene(document.getElementById('mini'), {
-      cx: .5, camDist: 9, fov: .9, grid: 10, glow: 6, mouse: false, gridColor: '255,255,255',
-      objects: [
-        { x: 0, y: -1, z: 0, s: 1, spin: .5, color: '#c084fc', lw: 2 },
-        { x: 3, y: -1.5, z: -2, s: .5, spin: 0, color: '#9ad' },
-        { x: -3, y: -1.5, z: 1, s: .5, spin: 0, color: '#9ad' }
-      ]
-    });
+      new IntersectionObserver(([e]) => { const was = running; running = e.isIntersecting; if (running && !was) requestAnimationFrame(frame); }).observe(cv);
+    })();
   </script>
 </body>
 </html>

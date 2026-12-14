@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My account — Veltrix Engine</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <meta name="theme-color" content="#07060b">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <style>
+    body { background: radial-gradient(900px 500px at 50% -10%, rgba(124,58,237,.28), transparent 70%), var(--bg); min-height: 100vh; display: flex; flex-direction: column; }
+    main { flex: 1; padding: 60px 0 100px; }
+    .wrap { width: min(980px, 92%); margin: 0 auto; }
+    .state { display: none; }
+    .state.show { display: block; animation: fade .3s ease; }
+
+    /* signed out / off / loading */
+    .center-card { max-width: 480px; margin: 40px auto; text-align: center; padding: 44px 34px; border-radius: 22px; }
+    .center-card img { width: 90px; height: 90px; margin: 0 auto 10px; mix-blend-mode: screen; }
+    .center-card h1 { font-size: 2rem; margin-bottom: 10px; }
+    .center-card p { color: var(--muted); margin-bottom: 26px; }
+    .center-card .btns { display: grid; gap: 10px; }
+    .spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255,255,255,.1); border-top-color: var(--purple); margin: 80px auto; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* signed in */
+    .profile { display: flex; align-items: center; gap: 22px; padding: 30px; border-radius: 22px; margin-bottom: 20px; position: relative; overflow: hidden; }
+    .profile::after { content: ""; position: absolute; right: -60px; top: -80px; width: 320px; height: 320px; background: url("assets/emblem.png") center / contain no-repeat; opacity: .08; mix-blend-mode: screen; pointer-events: none; }
+    .profile .avatar { width: 78px; height: 78px; font-size: 2rem; box-shadow: 0 10px 30px -8px rgba(139,92,246,.9); }
+    .profile h1 { font-size: 2rem; }
+    .profile .meta { color: var(--muted); font-size: .93rem; display: flex; gap: 16px; flex-wrap: wrap; margin-top: 4px; }
+    .badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: .76rem; font-weight: 600; background: rgba(52,211,153,.12); color: var(--green); border: 1px solid rgba(52,211,153,.3); vertical-align: middle; margin-left: 8px; font-family: var(--font); letter-spacing: 0; }
+    .grid2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; }
+    .panel { padding: 28px; border-radius: 20px; }
+    .panel h2 { font-size: 1.25rem; margin-bottom: 6px; }
+    .panel > p { color: var(--muted); font-size: .93rem; margin-bottom: 20px; }
+    .dl-box { display: flex; align-items: center; gap: 18px; padding: 18px; border-radius: 14px; background: rgba(139,92,246,.08); border: 1px solid rgba(139,92,246,.25); margin-bottom: 18px; }
+    .dl-box img { width: 56px; height: 56px; mix-blend-mode: screen; flex: none; }
+    .dl-box b { display: block; font-family: var(--font-display); font-size: 1.1rem; }
+    .dl-box span { color: var(--muted); font-size: .88rem; }
+    .links { display: grid; gap: 8px; }
+    .links a { display: flex; justify-content: space-between; padding: 12px 14px; border-radius: 10px; background: rgba(255,255,255,.03); border: 1px solid var(--border); font-size: .93rem; }
+    .links a:hover { border-color: rgba(139,92,246,.4); background: rgba(139,92,246,.06); }
+    .links a::after { content: "→"; color: var(--purple-2); }
+    form.settings { display: grid; gap: 14px; }
+    form.settings + form.settings { margin-top: 26px; padding-top: 24px; border-top: 1px solid var(--border); }
+    .danger-zone { margin-top: 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 22px 28px; border-radius: 20px; }
+    .danger-zone p { color: var(--muted); font-size: .92rem; }
+    @media (max-width: 800px) { .grid2 { grid-template-columns: 1fr; } .profile { flex-direction: column; text-align: center; } .profile .meta { justify-content: center; } }
+  </style>
+</head>
+<body>
+  <header class="site-nav" id="nav">
+    <div class="container">
+      <a href="index.html" class="brand" aria-label="Veltrix home">
+        <img src="assets/emblem.png" class="logo-emblem" alt="" width="46" height="46">
+        <img src="assets/wordmark.png" class="logo-word" alt="Veltrix" height="17">
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="index.html#features">Features</a>
+        <a href="index.html#start">Get started</a>
+        <a href="script-reference.html">Script Reference</a>
+      </nav>
+      <div class="nav-right">
+        <div id="account-slot" style="display:flex;gap:8px;align-items:center"></div>
+        <a class="btn btn-primary btn-sm" href="https://github.com/Amazingguys679/Veltrix/releases/latest/download/Veltrix_Engine_Realese.zip" data-download>Download</a>
+      </div>
+      <button class="nav-burger" aria-label="Menu" onclick="document.getElementById('nav').classList.toggle('open')">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <!-- loading -->
+      <div class="state show" id="st-loading"><div class="spinner"></div></div>
+
+      <!-- accounts not set up yet -->
+      <div class="state" id="st-off">
+        <div class="center-card card">
+          <img src="assets/emblem.png" alt="">
+          <h1>Accounts are coming soon</h1>
+          <p>Veltrix accounts aren't switched on yet. You can still download the engine right now.</p>
+          <div class="btns">
+            <a class="btn btn-primary btn-lg" href="https://github.com/Amazingguys679/Veltrix/releases/latest/download/Veltrix_Engine_Realese.zip" data-download>Download Veltrix</a>
+            <a class="btn btn-ghost" href="index.html">Back to home</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- signed out -->
+      <div class="state" id="st-out">
+        <div class="center-card card">
+          <img src="assets/emblem.png" alt="">
+          <h1>Your Veltrix account</h1>
+          <p>Sign in to download Veltrix Engine and manage your account.</p>
+          <div class="btns">
+            <button class="btn btn-primary btn-lg" data-open="signup">Create a free account</button>
+            <button class="btn btn-ghost btn-lg" data-open="login">I already have an account</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- signed in -->
+      <div class="state" id="st-in">
+        <section class="profile card">
+          <span class="avatar" id="p-avatar">?</span>
+          <div>
+            <h1><span id="p-name">Player</span><span class="badge">● Active</span></h1>
+            <div class="meta"><span id="p-email"></span><span id="p-since"></span></div>
+          </div>
+        </section>
+
+        <div class="grid2">
+          <section class="panel card">
+            <h2>Download Veltrix Engine</h2>
+            <p>The latest version for Windows. Unzip it and run <strong>Veltrix Launcher.exe</strong>.</p>
+            <div class="dl-box">
+              <img src="assets/emblem.png" alt="">
+              <div style="flex:1"><b>Veltrix Engine <span id="p-version">v1.0</span></b><span>Windows 10 / 11 · <span id="p-size">189 MB</span> · .zip</span></div>
+            </div>
+            <a class="btn btn-primary btn-lg btn-block" href="https://github.com/Amazingguys679/Veltrix/releases/latest/download/Veltrix_Engine_Realese.zip" data-download>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
+              Download now
+            </a>
+            <div class="links" style="margin-top:20px">
+              <a href="index.html#start">Getting started guide</a>
+              <a href="script-reference.html">C# Script Reference</a>
+            </div>
+          </section>
+
+          <section class="panel card">
+            <h2>Account settings</h2>
+            <p>Change your username or password.</p>
+            <form class="settings" id="f-name">
+              <div class="field"><label for="s-name">Username</label><input class="input" id="s-name" maxlength="20" autocomplete="username"></div>
+              <p class="form-msg" id="m-name"></p>
+              <button class="btn btn-ghost" type="submit">Save username</button>
+            </form>
+            <form class="settings" id="f-pass">
+              <div class="field"><label for="s-pass">New password</label><input class="input" id="s-pass" type="password" autocomplete="new-password" placeholder="At least 6 characters"></div>
+              <p class="form-msg" id="m-pass"></p>
+              <button class="btn btn-ghost" type="submit">Change password</button>
+            </form>
+          </section>
+        </div>
+
+        <div class="danger-zone card">
+          <p>Signed in on this device. Signing out won't delete anything.</p>
+          <button class="btn btn-ghost" id="signout">Sign out</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="bottom" style="border:0;padding:0"><span>© <span id="year"></span> Veltrix Engine</span><span><a href="index.html">Home</a> · <a href="script-reference.html">Script Reference</a></span></div>
+    </div>
+  </footer>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script>
+    const cfg = VELTRIX_CONFIG, A = VeltrixAuth;
+    const $ = id => document.getElementById(id);
+    $('year').textContent = new Date().getFullYear();
+    $('p-version').textContent = cfg.version;
+    $('p-size').textContent = cfg.downloadSize;
+
+    function show(id) { document.querySelectorAll('.state').forEach(s => s.classList.toggle('show', s.id === id)); }
+    function setMsg(id, text, ok) { const m = $(id); m.textContent = text; m.className = 'form-msg ' + (text ? (ok ? 'ok' : 'error') : ''); }
+
+    document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => A.openAuth(b.dataset.open)));
+    $('signout').addEventListener('click', () => A.signOut());
+
+    A.onChange(user => {
+      if (!A.enabled) return show('st-off');
+      if (!user) return show('st-out');
+      const name = A.displayName(user);
+      $('p-avatar').textContent = name.charAt(0);
+      $('p-name').textContent = name;
+      $('p-email').textContent = user.email || '';
+      $('p-since').textContent = 'Member since ' + new Date(user.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+      $('s-name').value = name;
+      document.title = name + ' — Veltrix Engine';
+      show('st-in');
+    });
+
+    $('f-name').addEventListener('submit', async e => {
+      e.preventDefault();
+      const username = $('s-name').value.trim();
+      if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) return setMsg('m-name', 'Username must be 3–20 letters, numbers or underscores.');
+      const btn = e.submitter; btn.disabled = true;
+      const { error } = await A.client.auth.updateUser({ data: { username } });
+      btn.disabled = false;
+      error ? setMsg('m-name', A.friendlyError(error)) : setMsg('m-name', 'Username saved.', true);
+    });
+
+    $('f-pass').addEventListener('submit', async e => {
+      e.preventDefault();
+      const password = $('s-pass').value;
+      if (password.length < 6) return setMsg('m-pass', 'Your password needs to be at least 6 characters.');
+      const btn = e.submitter; btn.disabled = true;
+      const { error } = await A.client.auth.updateUser({ password });
+      btn.disabled = false;
+      if (error) return setMsg('m-pass', A.friendlyError(error));
+      $('s-pass').value = '';
+      setMsg('m-pass', 'Password changed.', true);
+    });
+  </script>
+</body>
+</html>

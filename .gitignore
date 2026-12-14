@@ -5,3 +5,4 @@ appengine-generated/
 downloads/
 Website.HTML
 .vscode/
+tools/reference/api.json
