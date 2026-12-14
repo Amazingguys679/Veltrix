@@ -40,7 +40,58 @@
     t.classList.add('show');
     clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 3600);
   }
+  // ---------- bans ----------
+  // Ban a user in Supabase (Authentication > Users > Ban user). Supabase then refuses
+  // their logins; this turns the site red for them and blocks the download buttons.
+  const BAN_KEY = 'veltrix-banned';
+  let banned = null;
+  try { banned = JSON.parse(localStorage.getItem(BAN_KEY) || 'null'); } catch (e) { banned = null; }
+  const isBanError = err => /banned/i.test((err && (err.code || '')) + ' ' + (err && (err.message || '')));
+  function banText() {
+    const until = banned && banned.until ? new Date(banned.until) : null;
+    const forever = !until || until.getFullYear() > 2200;
+    return forever ? 'permanently' : 'until ' + until.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  }
+  function applyBan() {
+    document.documentElement.classList.toggle('banned', !!banned);
+    let bar = document.getElementById('ban-bar');
+    if (!banned) { if (bar) bar.remove(); return; }
+    if (!bar) {
+      bar = el('div', { id: 'ban-bar', role: 'alert' });
+      document.body.insertBefore(bar, document.body.firstChild);
+    }
+    bar.innerHTML = '<strong>⛔ BANNED</strong><span></span>';
+    bar.querySelector('span').textContent = (banned.name ? banned.name + ' has' : 'This account has') + ' been banned from Veltrix ' + banText() + '. You can\'t download Veltrix or use your account.';
+  }
+  function setBanned(info) {
+    banned = info;
+    if (info) localStorage.setItem(BAN_KEY, JSON.stringify(info)); else localStorage.removeItem(BAN_KEY);
+    applyBan();
+    renderNav();
+    listeners.forEach(fn => { try { fn(user, info ? 'BANNED' : 'UNBANNED'); } catch (err) { console.error(err); } });
+  }
+  // A ban that has run out clears itself.
+  if (banned && banned.until && new Date(banned.until) < new Date()) { banned = null; localStorage.removeItem(BAN_KEY); }
+  if (document.body) applyBan(); else document.addEventListener('DOMContentLoaded', applyBan);
+
+  // Ask Supabase whether the signed-in user is banned.
+  async function checkBan() {
+    if (!sb) return;
+    const { data: sess } = await sb.auth.getSession();
+    if (!sess.session) return;
+    const { data, error } = await sb.auth.getUser();
+    const u = data && data.user;
+    const until = u && u.banned_until;
+    if (isBanError(error) || (until && new Date(until) > new Date())) {
+      setBanned({ id: sess.session.user.id, name: displayName(sess.session.user), until: until || null });
+      await sb.auth.signOut({ scope: 'local' });
+    } else if (u && banned && (!banned.id || banned.id === u.id)) {
+      setBanned(null); // unbanned
+    }
+  }
+
   function startDownload() {
+    if (banned) return toast('⛔ Banned accounts can\'t download Veltrix.');
     toast('Your download is starting…');
     window.location.href = cfg.downloadUrl;
   }
@@ -182,9 +233,15 @@
           afterSignIn(`Welcome to Veltrix, ${username}!`);
         }
       } else if (mode === 'login') {
-        const { error } = await sb.auth.signInWithPassword({ email, password });
+        const { data: li, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error && isBanError(error)) {
+          closeAuth();
+          return setBanned({ name: null, until: null });
+        }
         if (error) throw error;
+        if (banned) setBanned(null);
         afterSignIn('Logged in. Welcome back!');
+        checkBan();
       } else if (mode === 'forgot') {
         const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: here + 'account.html' });
         if (error) throw error;
@@ -225,6 +282,10 @@
   function renderNav() {
     const slot = document.getElementById('account-slot');
     if (!slot) return;
+    if (banned) {
+      slot.innerHTML = '<span class="ban-chip">⛔ Banned</span>';
+      return;
+    }
     if (!user) {
       slot.innerHTML = `<button type="button" class="btn btn-ghost btn-sm" data-auth="login">Log in</button>
                         <button type="button" class="btn btn-ghost btn-sm hide-mobile" data-auth="signup">Sign up</button>`;
@@ -254,6 +315,7 @@
     const a = e.target.closest('[data-download]');
     if (!a) return;
     e.preventDefault();
+    if (banned) return startDownload();
     if (!enabled || !cfg.requireAccountToDownload) return startDownload();
     await ready;
     if (!sb || user) return startDownload();
@@ -266,6 +328,8 @@
     enabled, ready,
     get user() { return user; },
     get client() { return sb; },
+    get banned() { return banned; },
+    banText,
     displayName, openAuth, signOut, startDownload, toast, friendlyError,
     onChange(fn) { listeners.push(fn); if (!enabled || isReady) fn(user, 'INITIAL'); },
   };
@@ -290,6 +354,8 @@
     const { data } = await sb.auth.getSession();
     setUser(data.session ? data.session.user : null, 'INITIAL');
     resolveReady();
+    checkBan();
+    addEventListener('focus', checkBan);
     sb.auth.onAuthStateChange((event, session) => {
       setUser(session ? session.user : null, event);
       if (event === 'PASSWORD_RECOVERY') openAuth('newpass');

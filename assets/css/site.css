@@ -211,3 +211,29 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -.02em; line-heig
 
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pop { from { opacity: 0; transform: scale(.96) translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Banned mode ----------
+   Shown when a banned account is detected (see auth.js). Everything purple,
+   including the logo, is shifted to red. */
+html.banned .site-nav,
+html.banned main,
+html.banned aside,
+html.banned .site-footer,
+html.banned .ref-footer,
+html.banned .modal-backdrop,
+html.banned .toast,
+html.banned .to-top { filter: hue-rotate(100deg) saturate(1.35); }
+html.banned body { background: radial-gradient(1000px 500px at 50% 0%, rgba(220, 38, 38, .18), transparent 70%), var(--bg); }
+#ban-bar {
+  position: relative; z-index: 101; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;
+  padding: 11px 20px; text-align: center; font-size: .92rem; color: #fff;
+  background: linear-gradient(90deg, #7f1d1d, #dc2626 50%, #7f1d1d);
+  box-shadow: 0 6px 30px -6px rgba(220, 38, 38, .7); animation: ban-pulse 2.4s ease-in-out infinite;
+}
+#ban-bar strong { letter-spacing: 1.5px; background: rgba(0,0,0,.3); padding: 3px 10px; border-radius: 6px; }
+@keyframes ban-pulse { 50% { box-shadow: 0 6px 40px -2px rgba(239, 68, 68, .95); } }
+.ban-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; font-weight: 700; font-size: .85rem;
+  color: #fecaca; background: rgba(239, 68, 68, .15); border: 1px solid rgba(239, 68, 68, .5);
+  filter: hue-rotate(-100deg) saturate(.74); /* undo the nav's red shift so it stays red */
+}

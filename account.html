@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css?v=3">
+  <link rel="stylesheet" href="assets/css/site.css?v=4">
   <style>
     body { background: radial-gradient(900px 500px at 50% -10%, rgba(124,58,237,.28), transparent 70%), var(--bg); min-height: 100vh; display: flex; flex-direction: column; }
     main { flex: 1; padding: 60px 0 100px; }
@@ -93,6 +93,17 @@
         </div>
       </div>
 
+      <!-- banned -->
+      <div class="state" id="st-banned">
+        <div class="center-card card" style="border-color:rgba(167,139,250,.5)">
+          <img src="assets/emblem.png" alt="">
+          <h1>Account banned</h1>
+          <p id="ban-msg">This account has been banned from Veltrix.</p>
+          <p style="font-size:.88rem;margin-top:-12px">Banned accounts can't log in or download Veltrix. If you think this is a mistake, contact the Veltrix team.</p>
+          <div class="btns"><a class="btn btn-ghost" href="index.html">Back to home</a></div>
+        </div>
+      </div>
+
       <!-- signed out -->
       <div class="state" id="st-out">
         <div class="center-card card">
@@ -164,8 +175,8 @@
     </div>
   </footer>
 
-  <script src="assets/js/config.js?v=3"></script>
-  <script src="assets/js/auth.js?v=3"></script>
+  <script src="assets/js/config.js?v=4"></script>
+  <script src="assets/js/auth.js?v=4"></script>
   <script>
     const cfg = VELTRIX_CONFIG, A = VeltrixAuth;
     const $ = id => document.getElementById(id);
@@ -180,6 +191,10 @@
     $('signout').addEventListener('click', () => A.signOut());
 
     A.onChange(user => {
+      if (A.banned) {
+        $('ban-msg').textContent = (A.banned.name ? A.banned.name + ' has' : 'This account has') + ' been banned from Veltrix ' + A.banText() + '.';
+        return show('st-banned');
+      }
       if (!A.enabled) return show('st-off');
       if (!user) return show('st-out');
       const name = A.displayName(user);
