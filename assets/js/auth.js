@@ -74,20 +74,37 @@
   if (banned && banned.until && new Date(banned.until) < new Date()) { banned = null; localStorage.removeItem(BAN_KEY); }
   if (document.body) applyBan(); else document.addEventListener('DOMContentLoaded', applyBan);
 
-  // Ask Supabase whether the signed-in user is banned.
+  // Ask Supabase whether this visitor is (still) banned. Signed in: ask for the user record.
+  // Signed out (banned users get logged out): ask the veltrix_ban_status database function
+  // (see supabase-setup.sql). When the ban is lifted, the site goes back to normal by itself.
+  let checking = false;
   async function checkBan() {
-    if (!sb) return;
-    const { data: sess } = await sb.auth.getSession();
-    if (!sess.session) return;
-    const { data, error } = await sb.auth.getUser();
-    const u = data && data.user;
-    const until = u && u.banned_until;
-    if (isBanError(error) || (until && new Date(until) > new Date())) {
-      setBanned({ id: sess.session.user.id, name: displayName(sess.session.user), until: until || null });
-      await sb.auth.signOut({ scope: 'local' });
-    } else if (u && banned && (!banned.id || banned.id === u.id)) {
-      setBanned(null); // unbanned
+    if (!sb || checking) return;
+    checking = true;
+    try {
+      const { data: sess } = await sb.auth.getSession();
+      if (sess.session) {
+        const { data, error } = await sb.auth.getUser();
+        const u = data && data.user, until = u && u.banned_until;
+        if (isBanError(error) || (until && new Date(until) > new Date())) {
+          setBanned({ id: sess.session.user.id, email: sess.session.user.email, name: displayName(sess.session.user), until: until || (banned && banned.until) || null });
+        } else if (u && banned) {
+          liftBan();
+        }
+        return;
+      }
+      if (!banned) return;
+      const { data, error } = await sb.rpc('veltrix_ban_status', { uid: banned.id || null, mail: banned.email || null });
+      if (error) return; // function not installed yet, or offline
+      if (!data || new Date(data) <= new Date()) liftBan();
+      else if (data !== banned.until) setBanned(Object.assign({}, banned, { until: data }));
+    } finally {
+      checking = false;
     }
+  }
+  function liftBan() {
+    setBanned(null);
+    toast('✅ Your ban has been lifted. Welcome back to Veltrix!');
   }
 
   function startDownload() {
@@ -236,7 +253,8 @@
         const { data: li, error } = await sb.auth.signInWithPassword({ email, password });
         if (error && isBanError(error)) {
           closeAuth();
-          return setBanned({ name: null, until: null });
+          setBanned({ name: null, email, until: null });
+          return checkBan(); // fills in the ban end date
         }
         if (error) throw error;
         if (banned) setBanned(null);
@@ -356,6 +374,7 @@
     resolveReady();
     checkBan();
     addEventListener('focus', checkBan);
+    setInterval(() => { if (banned) checkBan(); }, 20000);
     sb.auth.onAuthStateChange((event, session) => {
       setUser(session ? session.user : null, event);
       if (event === 'PASSWORD_RECOVERY') openAuth('newpass');
