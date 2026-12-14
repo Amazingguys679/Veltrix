@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Veltrix Engine — Real-time 3D Development Platform</title>
+  <meta name="description" content="Veltrix Engine is a real-time development platform for building 3D and XR games and experiences.">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:site_name" content="Veltrix Engine">
+  <meta property="og:title" content="Veltrix Engine">
+  <meta property="og:description" content="A real-time 3D engine for building games and interactive worlds.">
+  <meta property="og:image" content="https://veltrixengine.xyz/assets/og-image.jpg">
+  <meta property="og:url" content="https://veltrixengine.xyz/">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    :root {
+      --black: #000;
+      --ink: #141414;
+      --ink-2: #222;
+      --grey: #6b6b6b;
+      --line: #e4e4e4;
+      --soft: #f5f5f5;
+      --white: #fff;
+      --accent: #8b5cf6;
+      --accent-2: #c084fc;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink); background: var(--white); line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    img, svg, canvas { display: block; }
+    .wrap { width: min(1280px, 92%); margin: 0 auto; }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 22px; border-radius: var(--radius);
+      font-weight: 600; font-size: .95rem; cursor: pointer; border: 1px solid transparent;
+      transition: background .2s, color .2s, border-color .2s, transform .15s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-white { background: var(--white); color: var(--black); }
+    .btn-white:hover { background: #e9e9e9; }
+    .btn-outline-light { border-color: rgba(255,255,255,.5); color: var(--white); }
+    .btn-outline-light:hover { background: rgba(255,255,255,.1); }
+    .btn-black { background: var(--black); color: var(--white); }
+    .btn-black:hover { background: #333; }
+    .btn-outline { border-color: var(--ink); color: var(--ink); }
+    .btn-outline:hover { background: var(--ink); color: var(--white); }
+    .link-arrow { font-weight: 600; display: inline-flex; gap: 6px; align-items: center; }
+    .link-arrow::after { content: "→"; transition: transform .2s; }
+    .link-arrow:hover::after { transform: translateX(4px); }
+
+    /* ---------- Announcement bar ---------- */
+    .announce {
+      background: linear-gradient(90deg, #3b0f8c, #7c3aed 50%, #a855f7);
+      color: var(--white); text-align: center; font-size: .88rem; padding: 9px 16px;
+    }
+    .announce a { text-decoration: underline; font-weight: 600; margin-left: 6px; }
+
+    /* ---------- Header / Nav ---------- */
+    header {
+      position: sticky; top: 0; z-index: 50; background: var(--black); color: var(--white);
+      border-bottom: 1px solid #1f1f1f;
+    }
+    .nav { display: flex; align-items: center; height: 64px; gap: 36px; }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; letter-spacing: .3px; }
+    .logo-emblem { height: 44px; width: 44px; mix-blend-mode: screen; margin: 0 -4px 0 -8px; }
+    .logo-word { height: 17px; width: auto; mix-blend-mode: screen; }
+    .menu { display: flex; gap: 4px; list-style: none; height: 100%; }
+    .menu > li { position: relative; display: flex; align-items: center; }
+    .menu > li > a {
+      padding: 8px 14px; border-radius: var(--radius); font-size: .93rem; color: #d6d6d6;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .menu > li > a.current, .menu > li > a:hover, .menu > li:hover > a { color: var(--white); background: #1a1a1a; }
+    .has-drop > a::after { content: "▾"; font-size: .7rem; opacity: .7; }
+    .dropdown {
+      position: absolute; top: 100%; left: 0; min-width: 520px;
+      background: var(--white); color: var(--ink); border-radius: 10px;
+      box-shadow: 0 20px 50px rgba(0,0,0,.25); padding: 22px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px;
+      opacity: 0; visibility: hidden; transform: translateY(8px); transition: .2s;
+    }
+    .menu > li:hover .dropdown { opacity: 1; visibility: visible; transform: none; }
+    .dropdown a { padding: 10px 12px; border-radius: var(--radius); display: block; }
+    .dropdown a:hover { background: var(--soft); }
+    .dropdown strong { display: block; font-size: .93rem; }
+    .dropdown span { font-size: .82rem; color: var(--grey); }
+    .nav-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+    .nav-right .signin { font-size: .93rem; color: #d6d6d6; }
+    .nav-right .signin:hover { color: var(--white); }
+    .nav-right .btn { padding: 9px 18px; }
+    .burger { display: none; margin-left: auto; background: none; border: 0; color: var(--white); font-size: 1.6rem; cursor: pointer; }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      position: relative; background: var(--black); color: var(--white);
+      min-height: 640px; display: flex; align-items: center; overflow: hidden;
+    }
+    #scene { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .75; }
+    .hero::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(90deg, rgba(0,0,0,.92) 0%, rgba(0,0,0,.6) 45%, rgba(0,0,0,0) 75%);
+      pointer-events: none;
+    }
+    .hero-logo {
+      position: absolute; z-index: 1; right: 3%; top: 50%; transform: translateY(-50%);
+      width: min(48vw, 680px); height: auto; mix-blend-mode: screen; pointer-events: none;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 4%, #000 96%, transparent 100%), linear-gradient(180deg, transparent 0, #000 12%, #000 88%, transparent 100%);
+      -webkit-mask-composite: source-in;
+      mask-image: linear-gradient(90deg, transparent 0, #000 4%, #000 96%, transparent 100%), linear-gradient(180deg, transparent 0, #000 12%, #000 88%, transparent 100%);
+      mask-composite: intersect;
+      animation: logo-float 6s ease-in-out infinite;
+    }
+    @keyframes logo-float { 0%, 100% { transform: translateY(-50%); } 50% { transform: translateY(calc(-50% - 10px)); } }
+    .hero-content { position: relative; z-index: 2; max-width: 620px; padding: 100px 0; }
+    .eyebrow {
+      text-transform: uppercase; letter-spacing: 2px; font-size: .78rem; font-weight: 700;
+      color: var(--accent-2); margin-bottom: 18px;
+    }
+    .hero h1 { font-size: clamp(2.6rem, 6vw, 4.6rem); line-height: 1.04; font-weight: 800; letter-spacing: -1.5px; margin-bottom: 22px; }
+    .hero p { font-size: 1.2rem; color: #c9c9c9; margin-bottom: 34px; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    /* ---------- Logo strip ---------- */
+    .trust { border-bottom: 1px solid var(--line); padding: 34px 0; }
+    .trust p { text-align: center; color: var(--grey); font-size: .85rem; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 20px; }
+    .trust-row { display: flex; justify-content: space-around; flex-wrap: wrap; gap: 24px; opacity: .55; }
+    .trust-row span { font-weight: 800; font-size: 1.3rem; letter-spacing: 1px; color: var(--ink); }
+
+    /* ---------- Generic section ---------- */
+    section { padding: 100px 0; }
+    .sec-head { max-width: 760px; margin-bottom: 54px; }
+    .sec-head.center { margin-left: auto; margin-right: auto; text-align: center; }
+    .sec-head h2 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; letter-spacing: -1px; margin-bottom: 16px; }
+    .sec-head p { color: var(--grey); font-size: 1.1rem; }
+    .dark { background: var(--black); color: var(--white); }
+    .dark .sec-head p { color: #a9a9a9; }
+    .soft { background: var(--soft); }
+
+    /* ---------- Product cards ---------- */
+    .products { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .product {
+      border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--white);
+      display: flex; flex-direction: column; transition: box-shadow .25s, transform .25s;
+    }
+    .product:hover { box-shadow: 0 18px 40px rgba(0,0,0,.1); transform: translateY(-4px); }
+    .product .art { height: 190px; position: relative; overflow: hidden; }
+    .product .body { padding: 26px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .product h3 { font-size: 1.3rem; }
+    .product p { color: var(--grey); flex: 1; }
+    .art-1 { background: radial-gradient(circle at 30% 70%, #4c7dff, transparent 60%), radial-gradient(circle at 80% 20%, #00e0c6, transparent 55%), #0b0f2b; }
+    .art-2 { background: radial-gradient(circle at 70% 70%, #ff4d8d, transparent 55%), radial-gradient(circle at 20% 20%, #ffb84d, transparent 55%), #2b0b1f; }
+    .art-3 { background: radial-gradient(circle at 50% 100%, #7c4dff, transparent 60%), radial-gradient(circle at 90% 10%, #4dd2ff, transparent 50%), #120b2b; }
+    .art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    /* ---------- Feature split ---------- */
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: center; }
+    .split + .split { margin-top: 110px; }
+    .split.reverse .split-media { order: 2; }
+    .split-media {
+      aspect-ratio: 16/10; border-radius: 14px; overflow: hidden; position: relative;
+      background: #0d0d0d; border: 1px solid #222;
+    }
+    .split h3 { font-size: clamp(1.7rem, 3vw, 2.4rem); line-height: 1.15; letter-spacing: -.5px; margin-bottom: 16px; }
+    .split p { color: #a9a9a9; margin-bottom: 20px; font-size: 1.05rem; }
+    .checks { list-style: none; margin-bottom: 26px; display: grid; gap: 10px; }
+    .checks li { padding-left: 28px; position: relative; color: #ddd; }
+    .checks li::before { content: "✓"; position: absolute; left: 0; color: var(--accent-2); font-weight: 800; }
+
+    /* Fake editor UI */
+    .editor { position: absolute; inset: 0; display: grid; grid-template-rows: 28px 1fr; font-size: 11px; color: #9a9a9a; }
+    .editor-bar { background: #1c1c1c; display: flex; align-items: center; gap: 6px; padding: 0 10px; border-bottom: 1px solid #2a2a2a; }
+    .editor-bar i { width: 9px; height: 9px; border-radius: 50%; background: #444; display: inline-block; }
+    .editor-bar b { margin-left: 10px; font-weight: 500; color: #bbb; }
+    .editor-main { display: grid; grid-template-columns: 22% 1fr 24%; }
+    .panel { background: #181818; border-right: 1px solid #2a2a2a; padding: 10px; }
+    .panel:last-child { border-right: 0; border-left: 1px solid #2a2a2a; }
+    .panel div { padding: 4px 6px; border-radius: 3px; white-space: nowrap; overflow: hidden; }
+    .panel .sel { background: #2b4a8f; color: #fff; }
+    .viewport { position: relative; background: linear-gradient(#26324d, #0f1422); overflow: hidden; }
+    .viewport canvas { width: 100%; height: 100%; }
+    .prop { display: flex; justify-content: space-between; }
+    .prop em { font-style: normal; color: #ddd; }
+
+    /* Code block */
+    .code {
+      position: absolute; inset: 0; padding: 26px; font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 13.5px; line-height: 1.7; color: #d4d4d4; background: #111; overflow: hidden;
+    }
+    .code .k { color: #c586c0; } .code .t { color: #4ec9b0; } .code .f { color: #dcdcaa; }
+    .code .s { color: #ce9178; } .code .c { color: #6a9955; } .code .n { color: #b5cea8; }
+
+    /* ---------- Industries tabs ---------- */
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 36px; }
+    .tab {
+      padding: 10px 20px; border-radius: 999px; border: 1px solid var(--line);
+      background: var(--white); cursor: pointer; font-weight: 600; font: inherit; font-size: .93rem;
+    }
+    .tab.active { background: var(--ink); color: var(--white); border-color: var(--ink); }
+    .tab-panel { display: none; grid-template-columns: 1.1fr 1fr; gap: 50px; align-items: center; }
+    .tab-panel.active { display: grid; animation: fade .4s; }
+    @keyframes fade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .tab-visual { aspect-ratio: 16/10; border-radius: 14px; }
+    .tab-panel h3 { font-size: 2rem; margin-bottom: 14px; letter-spacing: -.5px; }
+    .tab-panel p { color: var(--grey); margin-bottom: 22px; font-size: 1.05rem; }
+
+    /* ---------- Showcase ---------- */
+    .showcase { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 260px 260px; gap: 16px; }
+    .show {
+      border-radius: 12px; position: relative; overflow: hidden; cursor: pointer;
+      display: flex; align-items: flex-end; padding: 22px; color: var(--white);
+    }
+    .show:first-child { grid-row: span 2; }
+    .show::before { content: ""; position: absolute; inset: 0; background: inherit; transition: transform .5s; z-index: 0; }
+    .show:hover::before { transform: scale(1.06); }
+    .show::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 40%, rgba(0,0,0,.8)); z-index: 1; }
+    .show div { position: relative; z-index: 2; }
+    .show small { text-transform: uppercase; letter-spacing: 1.5px; font-size: .7rem; color: var(--accent-2); font-weight: 700; }
+    .show h4 { font-size: 1.25rem; }
+    .show:first-child h4 { font-size: 1.8rem; }
+    .g1 { background: linear-gradient(160deg, #0d1b4c 0%, #3a1c71 45%, #d76d77 80%, #ffaf7b 100%); }
+    .g2 { background: linear-gradient(200deg, #134e5e, #71b280); }
+    .g3 { background: linear-gradient(160deg, #232526, #414345 50%, #ff512f); }
+    .g4 { background: linear-gradient(140deg, #1d2b64, #f8cdda); }
+    .g5 { background: linear-gradient(140deg, #000428, #004e92 60%, #00e0c6); }
+
+    /* ---------- Stats ---------- */
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; text-align: center; }
+    .stat b { display: block; font-size: clamp(2.2rem, 4vw, 3.2rem); font-weight: 800; letter-spacing: -1px; }
+    .stat span { color: #a9a9a9; }
+
+    /* ---------- Pricing ---------- */
+    .billing { display: flex; justify-content: center; gap: 10px; align-items: center; margin-bottom: 40px; font-weight: 600; }
+    .switch { width: 48px; height: 26px; border-radius: 999px; background: var(--ink); position: relative; cursor: pointer; border: 0; }
+    .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--white); transition: left .2s; }
+    .switch.on::after { left: 25px; }
+    .save { background: #d9fbe9; color: #0b7a43; font-size: .78rem; padding: 3px 8px; border-radius: 999px; }
+    .plans { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .plan {
+      border: 1px solid var(--line); border-radius: 12px; padding: 30px 24px; background: var(--white);
+      display: flex; flex-direction: column; position: relative;
+    }
+    .plan.featured { border: 2px solid var(--ink); }
+    .plan .tag { position: absolute; top: -12px; left: 24px; background: var(--ink); color: var(--white); font-size: .72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: 1px; }
+    .plan h3 { font-size: 1.2rem; margin-bottom: 6px; }
+    .plan .who { color: var(--grey); font-size: .9rem; min-height: 44px; }
+    .price { font-size: 2.4rem; font-weight: 800; margin: 18px 0 2px; letter-spacing: -1px; }
+    .price small { font-size: .95rem; font-weight: 500; color: var(--grey); letter-spacing: 0; }
+    .per { color: var(--grey); font-size: .85rem; margin-bottom: 22px; min-height: 20px; }
+    .plan ul { list-style: none; display: grid; gap: 10px; margin: 22px 0 0; font-size: .93rem; }
+    .plan li { padding-left: 24px; position: relative; }
+    .plan li::before { content: "✓"; position: absolute; left: 0; font-weight: 800; }
+    .plan .btn { justify-content: center; }
+
+    /* ---------- CTA ---------- */
+    .cta {
+      background: radial-gradient(circle at 15% 50%, rgba(124,58,237,.5), transparent 45%),
+                  radial-gradient(circle at 85% 50%, rgba(168,85,247,.3), transparent 45%), var(--black);
+      color: var(--white); text-align: center;
+    }
+    .cta h2 { font-size: clamp(2.2rem, 5vw, 3.6rem); letter-spacing: -1px; line-height: 1.1; margin-bottom: 18px; }
+    .cta p { color: #c9c9c9; font-size: 1.15rem; margin-bottom: 34px; }
+    .cta .hero-actions { justify-content: center; }
+
+    /* ---------- Footer ---------- */
+    footer { background: var(--black); color: #a9a9a9; padding: 70px 0 30px; border-top: 1px solid #1f1f1f; font-size: .92rem; }
+    .foot-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 30px; margin-bottom: 50px; }
+    .foot-grid h5 { color: var(--white); font-size: .95rem; margin-bottom: 14px; }
+    .foot-grid ul { list-style: none; display: grid; gap: 9px; }
+    .foot-grid a:hover { color: var(--white); }
+    .foot-brand p { margin: 14px 0 20px; max-width: 280px; }
+    .socials { display: flex; gap: 10px; }
+    .socials a { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #333; display: grid; place-items: center; font-size: .8rem; font-weight: 700; color: #ddd; }
+    .socials a:hover { background: #1a1a1a; }
+    .foot-bottom { border-top: 1px solid #1f1f1f; padding-top: 24px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+    .foot-bottom nav { display: flex; gap: 20px; flex-wrap: wrap; }
+
+    /* ---------- Reveal ---------- */
+    .reveal { opacity: 0; transform: translateY(26px); transition: opacity .8s ease, transform .8s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1000px) {
+      .products { grid-template-columns: 1fr 1fr; }
+      .plans { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 860px) {
+      .menu, .nav-right { display: none; }
+      .burger { display: block; }
+      header.open .menu {
+        display: flex; flex-direction: column; position: absolute; top: 64px; left: 0; right: 0;
+        background: var(--black); padding: 10px 4% 20px; height: auto; border-bottom: 1px solid #222;
+      }
+      header.open .menu .dropdown { display: none; }
+      header.open .nav-right { display: flex; position: absolute; top: calc(64px + 110px); left: 4%; }
+      .split, .tab-panel { grid-template-columns: 1fr; gap: 36px; }
+      .hero { flex-direction: column; justify-content: center; align-items: stretch; }
+      .hero > .wrap { width: 92%; }
+      .hero-logo { align-self: center; }
+      .hero-logo { position: relative; right: auto; top: auto; width: min(90%, 520px); margin-top: 40px; animation: none; transform: none; }
+      .hero-content { padding: 10px 0 70px; }
+      .split.reverse .split-media { order: 0; }
+      .showcase { grid-template-columns: 1fr 1fr; grid-template-rows: 300px 200px 200px; }
+      .show:first-child { grid-column: span 2; grid-row: auto; }
+      .stats { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      .products, .plans { grid-template-columns: 1fr; }
+      .foot-grid { grid-template-columns: 1fr 1fr; }
+      .hero { min-height: 560px; }
+      section { padding: 70px 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Announcement -->
+  <div class="announce">
+    📘 The Veltrix C# Script Reference is now live.
+    <a href="script-reference.html">Browse the API</a>
+  </div>
+
+  <!-- Header -->
+  <header id="top-header">
+    <div class="wrap nav">
+      <a href="#" class="logo">
+        <img src="assets/emblem.png" class="logo-emblem" alt="" width="44" height="44"><img src="assets/wordmark.png" class="logo-word" alt="Veltrix" height="18">
+      </a>
+
+      <ul class="menu">
+        <li><a href="index.html" class="current">Home</a></li>
+        <li><a href="script-reference.html">Script Reference</a></li>
+      </ul>
+
+      <div class="nav-right">
+        <a href="https://github.com/Amazingguys679/Veltrix/releases/latest/download/Veltrix_Engine_New_UI.zip" class="btn btn-white">Download</a>
+      </div>
+
+      <button class="burger" aria-label="Menu" onclick="document.getElementById('top-header').classList.toggle('open')">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <canvas id="scene"></canvas>
+      <img src="assets/logo-full.jpg" class="hero-logo" alt="Veltrix logo" width="1000" height="523">
+      <div class="wrap">
+        <div class="hero-content">
+          <div class="eyebrow">Real-time development platform</div>
+          <h1>Build worlds.<br>Ship anywhere.</h1>
+          <p>Veltrix Engine gives you everything you need to create, run and grow 3D and XR games and interactive experiences.</p>
+          <div class="hero-actions">
+            <a href="https://github.com/Amazingguys679/Veltrix/releases/latest/download/Veltrix_Engine_New_UI.zip" class="btn btn-white">⬇ Download Veltrix (189 MB)</a>
+            <a href="script-reference.html" class="btn btn-outline-light">Script Reference</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features (dark) -->
+    <section class="dark" id="features">
+      <div class="wrap">
+        <div class="split reveal">
+          <div class="split-media">
+            <div class="editor">
+              <div class="editor-bar"><i></i><i></i><i></i><b>Veltrix Editor — MainLevel.vxscene</b></div>
+              <div class="editor-main">
+                <div class="panel">
+                  <div style="color:#ddd">▾ Scene</div>
+                  <div>&nbsp;&nbsp;Main Camera</div>
+                  <div>&nbsp;&nbsp;Sun Light</div>
+                  <div class="sel">&nbsp;&nbsp;Player</div>
+                  <div>&nbsp;&nbsp;Terrain</div>
+                  <div>&nbsp;&nbsp;Enemies</div>
+                  <div>&nbsp;&nbsp;UI Canvas</div>
+                </div>
+                <div class="viewport"><canvas id="mini"></canvas></div>
+                <div class="panel">
+                  <div style="color:#ddd">Inspector</div>
+                  <div class="prop">Position <em>0, 1, 0</em></div>
+                  <div class="prop">Rotation <em>0, 45, 0</em></div>
+                  <div class="prop">Scale <em>1, 1, 1</em></div>
+                  <div style="color:#ddd;margin-top:6px">Rigidbody</div>
+                  <div class="prop">Mass <em>1.0</em></div>
+                  <div class="prop">Gravity <em>On</em></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="eyebrow">Editor</div>
+            <h3>An editor built for how you actually work</h3>
+            <p>Build scenes in a live viewport, tweak objects in the Inspector and press Play to test instantly — then build a standalone game with one click.</p>
+            <ul class="checks">
+              <li>Real-time scene editing and play mode</li>
+              <li>Deferred PBR renderer with shadows, reflections and global illumination</li>
+              <li>Shader Graph for custom materials, plus built-in physics, audio and animation</li>
+            </ul>
+            <a href="https://github.com/Amazingguys679/Veltrix/releases/latest/download/Veltrix_Engine_New_UI.zip" class="btn btn-white">Download the editor</a>
+          </div>
+        </div>
+
+        <div class="split reverse reveal">
+          <div class="split-media">
+            <div class="code">
+<span class="c">// PlayerController.cs</span><br>
+<span class="k">using</span> Veltrix;<br><br>
+<span class="k">public class</span> <span class="t">PlayerController</span> : <span class="t">EngineBehaviour</span><br>
+{<br>
+&nbsp;&nbsp;<span class="k">public float</span> Speed = <span class="n">5f</span>; <span class="c">// shows in the Inspector</span><br><br>
+&nbsp;&nbsp;<span class="k">void</span> <span class="f">Update</span>()<br>
+&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">float</span> x = <span class="t">Input</span>.<span class="f">GetAxis</span>(<span class="s">"Horizontal"</span>);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">float</span> z = -<span class="t">Input</span>.<span class="f">GetAxis</span>(<span class="s">"Vertical"</span>);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="t">Vector3</span> move = <span class="k">new</span> <span class="t">Vector3</span>(x, <span class="n">0</span>, z);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;transform.<span class="f">Translate</span>(move * Speed * <span class="t">Time</span>.deltaTime);<br>
+&nbsp;&nbsp;}<br>
+}
+            </div>
+          </div>
+          <div>
+            <div class="eyebrow">Scripting</div>
+            <h3>Code that stays out of your way</h3>
+            <p>Write gameplay in C# on .NET 8 with a clean, familiar API. Scripts recompile automatically when you save, and you can debug with breakpoints in Visual Studio.</p>
+            <ul class="checks">
+              <li>Automatic recompile — errors show right in the Console</li>
+              <li>Built-in multiplayer, voice chat and VR / XR support</li>
+              <li>Full API documented in the Script Reference</li>
+            </ul>
+            <a href="script-reference.html" class="btn btn-white">Open the Script Reference</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta">
+      <div class="wrap reveal">
+        <h2>Start creating with Veltrix today</h2>
+        <p>Free to download. Free to learn. Free to build your first 3D game.</p><p style="font-size:.9rem;margin-top:-20px">Windows · .zip · 189 MB — unzip and run <strong>Veltrix Launcher.exe</strong> to get started.</p>
+        <div class="hero-actions">
+          <a href="https://github.com/Amazingguys679/Veltrix/releases/latest/download/Veltrix_Engine_New_UI.zip" class="btn btn-white">⬇ Download Veltrix (189 MB)</a>
+          <a href="script-reference.html" class="btn btn-outline-light">Read the Script Reference</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a href="index.html" class="logo" style="color:#fff">
+            <img src="assets/emblem.png" class="logo-emblem" alt="" width="44" height="44"><img src="assets/wordmark.png" class="logo-word" alt="Veltrix" height="18">
+          </a>
+          <p>A real-time 3D engine for building games and interactive worlds.</p>
+        </div>
+        <div><h5>Veltrix</h5><ul><li><a href="index.html">Home</a></li><li><a href="script-reference.html">Script Reference</a></li><li><a href="https://github.com/Amazingguys679/Veltrix/releases/latest/download/Veltrix_Engine_New_UI.zip">Download</a></li></ul></div>
+      </div>
+      <div class="foot-bottom">
+        <span>© <span id="year"></span> Veltrix Engine · veltrixengine.xyz</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Close mobile menu on link click
+    document.querySelectorAll('.menu a, .nav-right a').forEach(a =>
+      a.addEventListener('click', () => document.getElementById('top-header').classList.remove('open')));
+
+    // Reveal on scroll + count-up stats
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('visible');
+        const num = e.target.querySelector('[data-count]');
+        if (num) countUp(num);
+        io.unobserve(e.target);
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    function countUp(el) {
+      const target = +el.dataset.count, suffix = el.dataset.suffix || '';
+      const start = performance.now(), dur = 1400;
+      (function tick(now) {
+        const p = Math.min((now - start) / dur, 1);
+        el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))) + suffix;
+        if (p < 1) requestAnimationFrame(tick);
+      })(start);
+    }
+
+    // ---------- 3D wireframe scene (hero + editor viewport) ----------
+    function makeScene(canvas, opts) {
+      const ctx = canvas.getContext('2d');
+      let w, h, dpr;
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = canvas.clientWidth; h = canvas.clientHeight;
+        canvas.width = w * dpr; canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize(); window.addEventListener('resize', resize);
+
+      const cubeV = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
+      const cubeE = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+      const objs = opts.objects;
+      let mx = 0, my = 0;
+      if (opts.mouse) window.addEventListener('mousemove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
+
+      function project(x, y, z, camYaw, camPitch) {
+        let cx = Math.cos(camYaw), sx = Math.sin(camYaw);
+        let x1 = x * cx - z * sx, z1 = x * sx + z * cx;
+        let cp = Math.cos(camPitch), sp = Math.sin(camPitch);
+        let y1 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
+        z2 += opts.camDist;
+        const f = opts.fov * Math.min(w, h) / z2;
+        return [w * opts.cx + x1 * f, h * .5 - y1 * f, z2];
+      }
+
+      function frame(t) {
+        t *= .001;
+        ctx.clearRect(0, 0, w, h);
+        const yaw = t * .08 + mx * .6, pitch = .32 + my * .2;
+
+        // Ground grid
+        ctx.lineWidth = 1;
+        const G = opts.grid, step = 2;
+        for (let i = -G; i <= G; i += step) {
+          for (const [a, b] of [[[i,-2,-G],[i,-2,G]], [[-G,-2,i],[G,-2,i]]]) {
+            const p1 = project(...a, yaw, pitch), p2 = project(...b, yaw, pitch);
+            if (p1[2] < .5 || p2[2] < .5) continue;
+            ctx.strokeStyle = `rgba(${opts.gridColor},${.18 - Math.abs(i) / G * .14})`;
+            ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
+          }
+        }
+
+        // Objects
+        objs.forEach((o, k) => {
+          const r = t * o.spin, bob = Math.sin(t * 1.2 + k) * .3;
+          const cr = Math.cos(r), sr = Math.sin(r);
+          const pts = cubeV.map(([x, y, z]) => {
+            x *= o.s; y *= o.s; z *= o.s;
+            let x1 = x * cr - z * sr, z1 = x * sr + z * cr;
+            let y1 = y * Math.cos(r * .7) - z1 * Math.sin(r * .7);
+            let z2 = y * Math.sin(r * .7) + z1 * Math.cos(r * .7);
+            return project(x1 + o.x, y1 + o.y + bob, z2 + o.z, yaw, pitch);
+          });
+          ctx.strokeStyle = o.color; ctx.lineWidth = o.lw || 1.5;
+          ctx.shadowColor = o.color; ctx.shadowBlur = opts.glow;
+          ctx.beginPath();
+          cubeE.forEach(([a, b]) => { ctx.moveTo(pts[a][0], pts[a][1]); ctx.lineTo(pts[b][0], pts[b][1]); });
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+        });
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    makeScene(document.getElementById('scene'), {
+      cx: .72, camDist: 19, fov: 1.1, grid: 20, glow: 12, mouse: true, gridColor: '150,100,255',
+      objects: [
+        { x: 7, y: 3.2, z: -2, s: .6, spin: -.6, color: '#c084fc' },
+        { x: -7.5, y: 2.6, z: 1, s: .5, spin: .8, color: '#a78bfa' },
+        { x: 6.5, y: -2.6, z: 3, s: .5, spin: .5, color: '#7c3aed' },
+        { x: -6, y: -2.2, z: -3, s: .7, spin: -.3, color: '#8b5cf6' }
+      ]
+    });
+
+    makeScene(document.getElementById('mini'), {
+      cx: .5, camDist: 9, fov: .9, grid: 10, glow: 6, mouse: false, gridColor: '255,255,255',
+      objects: [
+        { x: 0, y: -1, z: 0, s: 1, spin: .5, color: '#c084fc', lw: 2 },
+        { x: 3, y: -1.5, z: -2, s: .5, spin: 0, color: '#9ad' },
+        { x: -3, y: -1.5, z: 1, s: .5, spin: 0, color: '#9ad' }
+      ]
+    });
+  </script>
+</body>
+</html>
