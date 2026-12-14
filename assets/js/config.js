@@ -10,8 +10,8 @@ window.VELTRIX_CONFIG = {
   // ---- Accounts (Supabase) ----
   // Paste the two values from Supabase > Project Settings > API.
   // While these are empty, accounts are switched off and anyone can download.
-  supabaseUrl: "",
-  supabaseAnonKey: "",
+  supabaseUrl: "https://lreqrcrigbqybnjljerk.supabase.co",
+  supabaseAnonKey: "sb_publishable_7dx2OLAxsnhqc-TSKzxLAA_YjpTnzzY",
 
   // Extra sign-in buttons. Only list providers you have switched on in
   // Supabase > Authentication > Providers, e.g. ["discord", "google"].
